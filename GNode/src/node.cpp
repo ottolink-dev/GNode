@@ -116,7 +116,7 @@ bool Node::is_port_connected(const std::string &port_label) const
 {
   int index = this->get_port_index(port_label);
   if (index == -1) throw std::runtime_error("Port not found: " + port_label);
-  return this->is_port_connected(this->get_port_index(port_label));
+  return this->is_port_connected(index);
 }
 
 bool Node::remove_port(const std::string &port_label)

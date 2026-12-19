@@ -3,7 +3,7 @@
  * this software. */
 
 /**
- * @file data.hpp
+ * @file link.hpp
  * @author Otto Link (otto.link.bv@gmail.com)
  * @brief Defines the `Link` struct used to represent connections between nodes.
  * @date 2023-08-07

@@ -6,7 +6,9 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <queue>
+#include <typeindex>
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsign-compare"
@@ -83,6 +85,38 @@ void collect_downstream_iterative(
       if (!seen.contains(dw_id)) stack.push_back(dw_id);
     }
   }
+}
+
+std::string escape_label(const std::string &label)
+{
+  std::string escaped;
+  escaped.reserve(label.size());
+
+  for (const char ch : label)
+  {
+    if (ch == '"' || ch == '\\') escaped.push_back('\\');
+    escaped.push_back(ch);
+  }
+
+  return escaped;
+}
+
+std::string escape_mermaid_label(const std::string &label)
+{
+  std::string escaped;
+  escaped.reserve(label.size());
+
+  for (const char ch : label)
+  {
+    if (ch == '"')
+      escaped += "&quot;";
+    else if (ch == '[' || ch == ']' || ch == '(' || ch == ')')
+      escaped.push_back(' ');
+    else
+      escaped.push_back(ch);
+  }
+
+  return escaped;
 }
 } // namespace
 
@@ -212,14 +246,16 @@ void Graph::export_to_graphviz(const std::string &fname,
 
   // Output nodes with their labels
   for (const auto &[id, p_node] : this->nodes)
-    file << id << " [label=\"" << p_node->get_label() << "\"];\n";
+    file << "\"" << escape_label(id) << "\" [label=\""
+         << escape_label(p_node->get_label()) << "\"];\n";
 
   // Output edges
   const auto connectivity = this->get_connectivity_downstream();
 
   for (const auto &[from_id, to_ids] : connectivity)
     for (const auto &to_id : to_ids)
-      file << from_id << " -> " << to_id << ";\n";
+      file << "\"" << escape_label(from_id) << "\" -> \""
+           << escape_label(to_id) << "\";\n";
 
   file << "}\n";
 }
@@ -227,8 +263,10 @@ void Graph::export_to_graphviz(const std::string &fname,
 void Graph::export_to_mermaid(const std::string &fname,
                               const std::string &graph_label)
 {
-  std::fstream f;
-  f.open(fname, std::ios::out);
+  std::ofstream f(fname);
+
+  if (!f.is_open())
+    throw std::runtime_error("Failed to open file: " + fname);
 
   f << "---" << std::endl;
   f << "title: " << graph_label << std::endl;
@@ -237,7 +275,8 @@ void Graph::export_to_mermaid(const std::string &fname,
 
   // nodes
   for (const auto &[id, p_node] : this->nodes)
-    f << "    " << id << "([" << p_node->get_label() << "])\n";
+    f << "    " << id << "([\"" << escape_mermaid_label(p_node->get_label())
+      << "\"])\n";
 
   // Output edges
   const auto connectivity = this->get_connectivity_downstream();
@@ -245,8 +284,6 @@ void Graph::export_to_mermaid(const std::string &fname,
   for (const auto &[from_id, to_ids] : connectivity)
     for (const auto &to_id : to_ids)
       f << from_id << " --> " << to_id << ";\n";
-
-  f.close();
 }
 
 std::map<std::string, std::vector<std::string>> Graph::
@@ -388,14 +425,15 @@ std::vector<std::string> Graph::plan_update_nodes(
 }
 
 std::vector<std::string> Graph::get_nodes_to_update(
-    const std::vector<std::string> &node_ids)
+    const std::vector<std::string> &node_ids) const
 {
   return this->plan_update_nodes(node_ids,
                                  /*all=*/false,
                                  /*throw_on_cycle=*/false);
 }
 
-std::vector<std::string> Graph::get_nodes_to_update(const std::string &node_id)
+std::vector<std::string> Graph::get_nodes_to_update(
+    const std::string &node_id) const
 {
   return this->get_nodes_to_update(std::vector<std::string>{node_id});
 }
@@ -412,7 +450,7 @@ bool Graph::has_cycle() const
   return sorted.size() != all_nodes.size();
 }
 
-bool Graph::is_node_id_available(const std::string &node_id)
+bool Graph::is_node_id_available(const std::string &node_id) const
 {
   return !this->nodes.contains(node_id);
 }
@@ -489,8 +527,8 @@ bool Graph::new_link(const std::string &from,
 
   // Reject incompatible port types instead of storing a null weak_ptr and a
   // dangling Link entry.
-  if (p_from_node->get_data_type(port_from) !=
-      p_to_node->get_data_type(port_to))
+  if (std::type_index(p_from_node->get_ports()[port_from]->get_type_info()) !=
+      std::type_index(p_to_node->get_ports()[port_to]->get_type_info()))
     return false;
 
   // Bind the input data on the destination node
@@ -536,7 +574,7 @@ bool Graph::new_link(const std::string &from,
                         to_node_it->second->get_port_index(port_label_to));
 }
 
-void Graph::print()
+void Graph::print() const
 {
   std::cout << "Graph layout\n";
 
@@ -834,7 +872,8 @@ void Graph::remove_orphan_links()
                       to_port->get_port_type() != PortType::IN)
                     return true;
 
-                  return from_port->get_data_type() != to_port->get_data_type();
+                  return std::type_index(from_port->get_type_info()) !=
+                         std::type_index(to_port->get_type_info());
                 });
 }
 

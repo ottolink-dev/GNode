@@ -5,12 +5,28 @@ project(
   DESCRIPTION
     "A generic node-based data structure for node graph programming in C++.")
 
-file(GLOB_RECURSE SOURCES ${PROJECT_SOURCE_DIR}/src/*.cpp)
+set(GNODE_SOURCES
+    src/graph.cpp
+    src/graph_worker.cpp
+    src/link.cpp
+    src/logger.cpp
+    src/node.cpp
+    src/subgraph.cpp
+    src/thread_pool.cpp)
 
-add_library(${PROJECT_NAME} STATIC ${SOURCES})
+add_library(${PROJECT_NAME} STATIC ${GNODE_SOURCES})
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${PROJECT_SOURCE_DIR}/include)
 
+if(MSVC)
+  target_compile_options(${PROJECT_NAME} PRIVATE /W4)
+else()
+  target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra)
+endif()
+
 set_target_properties(${PROJECT_NAME} PROPERTIES VERSION ${PROJECT_VERSION})
 
-target_link_libraries(${PROJECT_NAME} demekgraph spdlog::spdlog)
+target_link_libraries(
+  ${PROJECT_NAME}
+  PUBLIC spdlog::spdlog
+  PRIVATE demekgraph)

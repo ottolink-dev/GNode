@@ -6,6 +6,7 @@
 #include "gnode/logger.hpp"
 
 #include <algorithm>
+#include <typeindex>
 #include <unordered_set>
 
 namespace gnode
@@ -85,14 +86,16 @@ void SubGraphNode::auto_bind_ports()
 
       active_inputs.insert(slot_name);
 
-      const std::string expected_type = node_ptr->get_data_type(0);
-      const int         existing_idx = this->get_port_index(slot_name);
+      const auto expected_type = std::type_index(
+          node_ptr->get_ports()[0]->get_type_info());
+      const int existing_idx = this->get_port_index(slot_name);
 
       if (existing_idx >= 0)
       {
-        const bool same_signature =
-            this->get_ports()[existing_idx]->get_port_type() == PortType::IN &&
-            this->get_data_type(existing_idx) == expected_type;
+        const auto &existing_port = this->get_ports()[existing_idx];
+        const bool  same_signature =
+            existing_port->get_port_type() == PortType::IN &&
+            std::type_index(existing_port->get_type_info()) == expected_type;
 
         if (!same_signature)
         {
@@ -123,14 +126,16 @@ void SubGraphNode::auto_bind_ports()
 
       active_outputs.insert(slot_name);
 
-      const std::string expected_type = node_ptr->get_data_type(0);
-      const int         existing_idx = this->get_port_index(slot_name);
+      const auto expected_type = std::type_index(
+          node_ptr->get_ports()[0]->get_type_info());
+      const int existing_idx = this->get_port_index(slot_name);
 
       if (existing_idx >= 0)
       {
-        const bool same_signature =
-            this->get_ports()[existing_idx]->get_port_type() == PortType::OUT &&
-            this->get_data_type(existing_idx) == expected_type;
+        const auto &existing_port = this->get_ports()[existing_idx];
+        const bool  same_signature =
+            existing_port->get_port_type() == PortType::OUT &&
+            std::type_index(existing_port->get_type_info()) == expected_type;
 
         if (!same_signature)
         {
@@ -194,13 +199,12 @@ void SubGraphNode::auto_bind_ports()
       const int out_idx = p_from->get_port_index(snap.port_label_from);
       const int in_idx = p_to->get_port_index(snap.port_label_to);
 
-      bool can_rebind = (out_idx >= 0 && in_idx >= 0 &&
-                         p_from->get_port_type(snap.port_label_from) ==
-                             PortType::OUT &&
-                         p_to->get_port_type(snap.port_label_to) ==
-                             PortType::IN &&
-                         p_from->get_data_type(out_idx) ==
-                             p_to->get_data_type(in_idx));
+      bool can_rebind =
+          (out_idx >= 0 && in_idx >= 0 &&
+           p_from->get_ports()[out_idx]->get_port_type() == PortType::OUT &&
+           p_to->get_ports()[in_idx]->get_port_type() == PortType::IN &&
+           std::type_index(p_from->get_ports()[out_idx]->get_type_info()) ==
+               std::type_index(p_to->get_ports()[in_idx]->get_type_info()));
 
       if (can_rebind)
         parent_graph->new_link(snap.from, out_idx, snap.to, in_idx);

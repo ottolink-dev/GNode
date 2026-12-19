@@ -112,7 +112,7 @@ public:
    * @return A void pointer to the stored value.
    */
   const void *get_value_ptr() const override { return &this->value; }
-  void       *get_value_ptr() { return &this->value; } ///< @overload
+  void       *get_value_ptr() override { return &this->value; } ///< @overload
 
 private:
   T value{}; ///< The value of type T stored in this object.

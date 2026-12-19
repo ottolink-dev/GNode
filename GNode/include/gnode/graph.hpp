@@ -14,6 +14,7 @@
  */
 
 #pragma once
+#include <algorithm>
 #include <functional>
 #include <future>
 #include <map>
@@ -24,8 +25,6 @@
 #include "gnode/link.hpp"
 #include "gnode/node.hpp"
 #include "gnode/point.hpp"
-
-typedef unsigned int uint;
 
 namespace gnode
 {
@@ -246,9 +245,13 @@ public:
    *
    * @return An available unique identifier.
    * */
-  uint get_id_count() const { return this->id_count; }
+  unsigned int get_id_count() const { return this->id_count; }
 
-  uint *get_id_count_ref() { return &this->id_count; }
+  [[deprecated("Use get_id_count() / set_id_count()")]]
+  unsigned int *get_id_count_ref()
+  {
+    return &this->id_count;
+  }
 
   /**
    * @brief Get the link storage.
@@ -309,16 +312,17 @@ public:
    *
    * @return Nodes map.
    */
-  const std::map<std::string, std::shared_ptr<Node>> &get_nodes()
+  const std::map<std::string, std::shared_ptr<Node>> &get_nodes() const
   {
     return this->nodes;
   }
 
   /** Get node list for update priority */
   std::vector<std::string> get_nodes_to_update(
-      const std::vector<std::string> &node_ids);
+      const std::vector<std::string> &node_ids) const;
 
-  std::vector<std::string> get_nodes_to_update(const std::string &node_id);
+  std::vector<std::string> get_nodes_to_update(
+      const std::string &node_id) const;
 
   /**
    * @brief Checks whether the graph contains a cycle.
@@ -348,7 +352,7 @@ public:
    * @return true If the ID is available.
    * @return false If the ID is already taken.
    */
-  bool is_node_id_available(const std::string &node_id);
+  bool is_node_id_available(const std::string &node_id) const;
 
   /**
    * @brief Checks whether a target node is reachable from a start node.
@@ -384,7 +388,7 @@ public:
   /**
    * @brief Print the current graph structure.
    */
-  void print();
+  void print() const;
 
   /**
    * @brief Remove a node from the graph by its ID.
@@ -405,7 +409,10 @@ public:
    *
    * @param new_id An available unique identifier.
    * */
-  void set_id_count(uint new_id_count) { this->id_count = new_id_count; }
+  void set_id_count(unsigned int new_id_count)
+  {
+    this->id_count = new_id_count;
+  }
 
   /**
    * @brief Event triggered before and after a node is updated.
@@ -414,6 +421,9 @@ public:
    * 1. The ID of the node currently being updated.
    * 2. The full sorted list of node IDs scheduled for this update pass.
    * 3. A boolean: true if triggered before the node's update, false if after.
+   *
+   * During parallel updates, callbacks run on worker threads while the event
+   * mutex is held; subscribers must be thread-safe and non-blocking.
    */
   Event<const std::string &, const std::vector<std::string> &, bool>
       graph_progress_event;
@@ -546,7 +556,7 @@ private:
   /**
    * @brief Keep track of unique identifiers.
    */
-  uint id_count = 0;
+  unsigned int id_count = 0;
 
   /**
    * @brief Graph id

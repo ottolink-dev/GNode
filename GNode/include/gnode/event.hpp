@@ -139,7 +139,11 @@ public:
    * @brief Notify all subscribers with the given arguments.
    *
    * Copies the listener list internally to allow callbacks to safely
-   * unsubscribe themselves during execution.
+   * unsubscribe themselves during execution. Holds the event mutex while
+   * callbacks run so that disconnect() waits for any in-flight notification to
+   * finish; subscribers invoked from parallel updates must therefore be
+   * thread-safe and non-blocking (avoid acquiring locks held by callers waiting
+   * on the update to finish).
    */
   void notify(Args... args)
   {
