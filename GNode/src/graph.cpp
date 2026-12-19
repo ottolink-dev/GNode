@@ -254,8 +254,8 @@ void Graph::export_to_graphviz(const std::string &fname,
 
   for (const auto &[from_id, to_ids] : connectivity)
     for (const auto &to_id : to_ids)
-      file << "\"" << escape_label(from_id) << "\" -> \""
-           << escape_label(to_id) << "\";\n";
+      file << "\"" << escape_label(from_id) << "\" -> \"" << escape_label(to_id)
+           << "\";\n";
 
   file << "}\n";
 }
@@ -265,8 +265,7 @@ void Graph::export_to_mermaid(const std::string &fname,
 {
   std::ofstream f(fname);
 
-  if (!f.is_open())
-    throw std::runtime_error("Failed to open file: " + fname);
+  if (!f.is_open()) throw std::runtime_error("Failed to open file: " + fname);
 
   f << "---" << std::endl;
   f << "title: " << graph_label << std::endl;
@@ -411,7 +410,7 @@ std::vector<std::string> Graph::plan_update_nodes(
   }
 
   std::vector<std::string> dirty_node_ids;
-  const auto               connectivity_dw = this->get_connectivity_downstream();
+  const auto connectivity_dw = this->get_connectivity_downstream();
 
   collect_downstream_iterative(node_ids, dirty_node_ids, connectivity_dw);
 
@@ -852,29 +851,28 @@ void Graph::update(const std::string &node_id)
 
 void Graph::remove_orphan_links()
 {
-  std::erase_if(this->links,
-                [this](const Link &link)
-                {
-                  auto *from_node = this->get_node(link.from);
-                  auto *to_node = this->get_node(link.to);
-                  if (!from_node || !to_node) return true;
+  std::erase_if(
+      this->links,
+      [this](const Link &link)
+      {
+        auto *from_node = this->get_node(link.from);
+        auto *to_node = this->get_node(link.to);
+        if (!from_node || !to_node) return true;
 
-                  if (link.port_from < 0 ||
-                      link.port_from >= from_node->get_nports() ||
-                      link.port_to < 0 ||
-                      link.port_to >= to_node->get_nports())
-                    return true;
+        if (link.port_from < 0 || link.port_from >= from_node->get_nports() ||
+            link.port_to < 0 || link.port_to >= to_node->get_nports())
+          return true;
 
-                  const auto &from_port = from_node->get_ports()[link.port_from];
-                  const auto &to_port = to_node->get_ports()[link.port_to];
+        const auto &from_port = from_node->get_ports()[link.port_from];
+        const auto &to_port = to_node->get_ports()[link.port_to];
 
-                  if (from_port->get_port_type() != PortType::OUT ||
-                      to_port->get_port_type() != PortType::IN)
-                    return true;
+        if (from_port->get_port_type() != PortType::OUT ||
+            to_port->get_port_type() != PortType::IN)
+          return true;
 
-                  return std::type_index(from_port->get_type_info()) !=
-                         std::type_index(to_port->get_type_info());
-                });
+        return std::type_index(from_port->get_type_info()) !=
+               std::type_index(to_port->get_type_info());
+      });
 }
 
 void Graph::execute_parallel(const std::vector<std::string> &dirty_node_ids,
@@ -980,11 +978,8 @@ void Graph::execute_parallel(const std::vector<std::string> &dirty_node_ids,
   std::exception_ptr captured_error = nullptr;
   std::mutex         error_mutex;
 
-  auto notify_if_done = [&active_tasks,
-                         &remaining_nodes,
-                         &cancelled,
-                         &sync_mutex,
-                         &sync_cv]()
+  auto notify_if_done =
+      [&active_tasks, &remaining_nodes, &cancelled, &sync_mutex, &sync_cv]()
   {
     if (active_tasks.load(std::memory_order_acquire) == 0 &&
         (cancelled.load() || remaining_nodes.load() == 0))

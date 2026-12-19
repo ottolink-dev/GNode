@@ -93,9 +93,11 @@ void SubGraphNode::auto_bind_ports()
       if (existing_idx >= 0)
       {
         const auto &existing_port = this->get_ports()[existing_idx];
-        const bool  same_signature =
-            existing_port->get_port_type() == PortType::IN &&
-            std::type_index(existing_port->get_type_info()) == expected_type;
+        const bool  same_signature = existing_port->get_port_type() ==
+                                        PortType::IN &&
+                                    std::type_index(
+                                        existing_port->get_type_info()) ==
+                                        expected_type;
 
         if (!same_signature)
         {
@@ -133,9 +135,11 @@ void SubGraphNode::auto_bind_ports()
       if (existing_idx >= 0)
       {
         const auto &existing_port = this->get_ports()[existing_idx];
-        const bool  same_signature =
-            existing_port->get_port_type() == PortType::OUT &&
-            std::type_index(existing_port->get_type_info()) == expected_type;
+        const bool  same_signature = existing_port->get_port_type() ==
+                                        PortType::OUT &&
+                                    std::type_index(
+                                        existing_port->get_type_info()) ==
+                                        expected_type;
 
         if (!same_signature)
         {

@@ -553,8 +553,7 @@ namespace
 class ScopedPostHook
 {
 public:
-  explicit ScopedPostHook(
-      std::function<void(std::function<void()>)> hook)
+  explicit ScopedPostHook(std::function<void(std::function<void()>)> hook)
       : previous(gnode::GraphWorker::post_to_caller)
   {
     gnode::GraphWorker::set_post_to_caller(std::move(hook));
@@ -627,7 +626,7 @@ TEST(ParallelGraphUpdate, PostedCallbacksAreDiscardedAfterDestruction)
   std::vector<std::function<void()>> callbacks;
   bool                               called = false;
   {
-    ScopedPostHook hook([&callbacks](std::function<void()> callback)
+    ScopedPostHook     hook([&callbacks](std::function<void()> callback)
                         { callbacks.push_back(std::move(callback)); });
     gnode::GraphWorker worker;
     worker.post([&called]() { called = true; });
@@ -741,7 +740,7 @@ TEST(ParallelGraphUpdate, GraphWorkerFinishExceptionIsolationAndFlush)
   };
 
   std::vector<std::function<void()>> deferred;
-  ScopedPostHook hook([&deferred](std::function<void()> cb)
+  ScopedPostHook                     hook([&deferred](std::function<void()> cb)
                       { deferred.push_back(std::move(cb)); });
 
   // Request bad twice (coalesced) and good once; nothing runs until finish()
@@ -763,7 +762,7 @@ TEST(ParallelGraphUpdate, GraphWorkerFinishResetsDepthOnPlanThrow)
   g_cycle->new_link(id_a, "a + b", id_a, "a");
 
   std::vector<std::function<void()>> posted;
-  ScopedPostHook hook([&posted](std::function<void()> cb)
+  ScopedPostHook                     hook([&posted](std::function<void()> cb)
                       { posted.push_back(std::move(cb)); });
 
   gnode::GraphWorker worker;

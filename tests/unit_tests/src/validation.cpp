@@ -96,8 +96,9 @@ TEST(GraphLinks, RejectsTypeMismatchAndReplacesExistingInput)
   EXPECT_EQ(g.get_links().size(), 1u);
 
   g.update();
-  EXPECT_FLOAT_EQ(*g.get_node_ref_by_id<Negate>(neg)->get_value_ref<float>("-a"),
-                  -2.f);
+  EXPECT_FLOAT_EQ(
+      *g.get_node_ref_by_id<Negate>(neg)->get_value_ref<float>("-a"),
+      -2.f);
 }
 
 TEST(GraphLinks, RemoveNodeAndClearResetParentPointer)
