@@ -6,6 +6,7 @@
 #include "gnode/graph.hpp"
 #include "gnode/logger.hpp"
 #include "gnode/node.hpp"
+#include "gnode/thread_pool.hpp"
 
 #include <algorithm>
 #include <optional>
@@ -62,6 +63,28 @@ void prepare_snapshots(Graph &graph, const std::vector<std::string> &planned)
     throw;
   }
 }
+
+std::vector<std::string> resolve_planned_nodes(Graph &graph,
+                                               bool   all,
+                                               const std::set<std::string> &ids)
+{
+  std::vector<std::string> valid_ids;
+
+  if (all)
+  {
+    for (const auto &[node_id, _] : graph.get_nodes())
+      valid_ids.push_back(node_id);
+  }
+  else
+  {
+    for (const auto &node_id : ids)
+      if (graph.get_node(node_id)) valid_ids.push_back(node_id);
+  }
+
+  if (valid_ids.empty()) return {};
+
+  return valid_ids;
+}
 } // namespace
 
 GraphWorker::GraphWorker() = default;
@@ -73,7 +96,12 @@ GraphWorker::~GraphWorker()
   this->cancelled = true;
 
   if (this->thread.joinable()) this->thread.join();
-  if (this->graph) this->graph->cancel_update_callback = nullptr;
+}
+
+ThreadPool &GraphWorker::ensure_pool()
+{
+  if (!this->pool) this->pool = std::make_unique<ThreadPool>();
+  return *this->pool;
 }
 
 void GraphWorker::set_enabled(std::function<bool()> callback)
@@ -156,7 +184,6 @@ void GraphWorker::end_pass()
   ++this->pass;
 
   auto graph = std::exchange(this->graph, nullptr);
-  graph->cancel_update_callback = nullptr;
 
   std::set<std::string> left;
 
@@ -312,21 +339,39 @@ void GraphWorker::finish()
     auto graph = job.graph.lock();
     if (!graph) continue;
 
-    std::vector<std::string> ids;
-    if (job.all)
+    std::vector<std::string> ids = resolve_planned_nodes(*graph,
+                                                         job.all,
+                                                         job.node_ids);
+
+    if (ids.empty())
     {
-      for (const auto &[node_id, _] : graph->get_nodes())
-        ids.push_back(node_id);
-    }
-    else
-    {
-      for (const auto &node_id : job.node_ids)
-        if (graph->get_node(node_id)) ids.push_back(node_id);
+      if (graph->update_finished) graph->update_finished();
+      continue;
     }
 
-    auto planned = graph->plan_update_nodes(ids,
-                                            job.all,
-                                            /*throw_on_cycle=*/true);
+    std::vector<std::string> planned;
+
+    try
+    {
+      planned = graph->plan_update_nodes(ids,
+                                         job.all,
+                                         /*throw_on_cycle=*/true);
+    }
+    catch (...)
+    {
+      std::erase_if(this->jobs,
+                    [&graph](const Job &j)
+                    { return j.graph.lock().get() == graph.get(); });
+
+      if (this->failed)
+      {
+        this->failed(std::current_exception());
+        continue;
+      }
+
+      if (this->jobs.empty() && this->held) this->notify_held_state(false);
+      throw;
+    }
 
     if (planned.empty())
     {
@@ -347,9 +392,9 @@ void GraphWorker::finish()
       setup_cb = thread_setup;
     }
 
-    // Track started nodes and ensure thread setup runs on worker threads
-    // during finish().
-    graph->cancel_update_callback = [this, setup_cb](const std::string &node_id)
+    ExecuteOptions options;
+    options.p_pool = &this->ensure_pool();
+    options.cancel_callback = [this, setup_cb](const std::string &node_id)
     {
       invoke_thread_setup(setup_cb);
 
@@ -360,12 +405,10 @@ void GraphWorker::finish()
 
     try
     {
-      graph->execute_parallel(planned);
+      graph->execute_parallel(planned, options);
     }
     catch (...)
     {
-      graph->cancel_update_callback = nullptr;
-
       {
         std::lock_guard<std::mutex> started_lock(this->started_mutex);
         cancel_snapshots(*graph, planned, &this->started);
@@ -386,8 +429,6 @@ void GraphWorker::finish()
 
       throw;
     }
-
-    graph->cancel_update_callback = nullptr;
 
     if (graph->update_finished) graph->update_finished();
 
@@ -545,9 +586,9 @@ void GraphWorker::start_next()
     auto graph = job.graph.lock();
     if (!graph) continue;
 
-    std::vector<std::string> ids;
-    for (const auto &[node_id, _] : graph->get_nodes())
-      if (job.all || job.node_ids.contains(node_id)) ids.push_back(node_id);
+    std::vector<std::string> ids = resolve_planned_nodes(*graph,
+                                                         job.all,
+                                                         job.node_ids);
 
     if (ids.empty())
     {
@@ -555,9 +596,28 @@ void GraphWorker::start_next()
       continue;
     }
 
-    auto planned = graph->plan_update_nodes(ids,
-                                            job.all,
-                                            /*throw_on_cycle=*/true);
+    std::vector<std::string> planned;
+
+    try
+    {
+      planned = graph->plan_update_nodes(ids,
+                                         job.all,
+                                         /*throw_on_cycle=*/true);
+    }
+    catch (...)
+    {
+      std::erase_if(this->jobs,
+                    [&graph](const Job &j)
+                    { return j.graph.lock().get() == graph.get(); });
+
+      if (this->failed)
+      {
+        this->failed(std::current_exception());
+        continue;
+      }
+
+      throw;
+    }
 
     if (planned.empty())
     {
@@ -593,15 +653,19 @@ void GraphWorker::start_next()
                          graph->get_id(),
                          this->planned.size());
 
-    graph->cancel_update_callback = [this, pass](const std::string &node_id)
+    ExecuteOptions options;
+    options.p_pool = &this->ensure_pool();
+    options.cancel_callback = [this, pass](const std::string &node_id)
     { return this->check_cancel(pass, node_id); };
+    options.is_cancelled = [this, pass]()
+    { return pass != this->pass.load() || this->cancelled.load(); };
 
     this->thread = std::thread(
-        [this, graph, dirty_ids = this->planned, pass]()
+        [this, graph, dirty_ids = this->planned, pass, options]()
         {
           try
           {
-            graph->execute_parallel(dirty_ids);
+            graph->execute_parallel(dirty_ids, options);
           }
           catch (...)
           {

@@ -10,7 +10,7 @@
 
 #pragma once
 
-#include <condition_variable>
+#include <atomic>
 #include <deque>
 #include <exception>
 #include <functional>
@@ -24,7 +24,8 @@
 namespace gnode
 {
 
-class Graph; // forward
+class Graph;      // forward
+class ThreadPool; // forward
 
 /**
  * @class GraphWorker
@@ -37,6 +38,9 @@ class GraphWorker
 public:
   GraphWorker();
   ~GraphWorker();
+
+  GraphWorker(const GraphWorker &) = delete;
+  GraphWorker &operator=(const GraphWorker &) = delete;
 
   /**
    * @brief Queues the specified nodes and their downstream dependencies, or the
@@ -129,6 +133,7 @@ private:
 
   bool                      check_cancel(int pass, const std::string &node_id);
   void                      end_pass();
+  ThreadPool               &ensure_pool();
   std::deque<Job>::iterator find_job(const Graph &graph);
   void                      notify_held_state(bool should_be_held);
   void                      schedule_start_next();
@@ -136,15 +141,16 @@ private:
   void                      stop_internal(bool reschedule);
 
   // Caller thread state
-  std::deque<Job>          jobs;
-  std::shared_ptr<Graph>   graph;
-  std::vector<std::string> planned;
-  std::set<std::string>    started;
-  std::exception_ptr       error;
-  std::thread              thread;
-  bool                     start_next_pending = false;
-  bool                     held = false;
-  bool                     held_notified = false;
+  std::deque<Job>             jobs;
+  std::shared_ptr<Graph>      graph;
+  std::vector<std::string>    planned;
+  std::set<std::string>       started;
+  std::exception_ptr          error;
+  std::unique_ptr<ThreadPool> pool;
+  std::thread                 thread;
+  bool                        start_next_pending = false;
+  bool                        held = false;
+  bool                        held_notified = false;
 
   // Shared coordination state
   // serializes access to worker state across caller and callback threads

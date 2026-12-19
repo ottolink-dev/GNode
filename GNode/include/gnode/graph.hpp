@@ -30,6 +30,31 @@ typedef unsigned int uint;
 namespace gnode
 {
 
+class ThreadPool; // forward
+
+/**
+ * @brief Execution configuration for parallel graph updates.
+ */
+struct ExecuteOptions
+{
+  /** Number of worker threads (0 for hardware concurrency). Ignored when
+   * p_pool is provided. */
+  size_t num_threads = 0;
+
+  /** Optional per-node cancellation callback checked before each node. */
+  std::function<bool(const std::string &node_id)> cancel_callback = {};
+
+  /** Optional side-effect-free cancellation predicate propagated into nested
+   * subgraphs. */
+  std::function<bool()> is_cancelled = {};
+
+  /** Optional persistent thread pool to reuse across update passes. */
+  ThreadPool *p_pool = nullptr;
+
+  /** Optional setup callback invoked once per temporary pool worker thread. */
+  std::function<void()> thread_setup = {};
+};
+
 /**
  * @brief The Graph class provides methods for manipulating nodes and
  * connections in a directed graph structure.
@@ -500,6 +525,13 @@ protected:
    */
   virtual void execute_parallel(const std::vector<std::string> &dirty_node_ids,
                                 size_t num_threads = 0);
+
+  /**
+   * @brief Execute a set of dirty nodes concurrently using explicit execution
+   * options (optional persistent thread pool and per-run cancellation).
+   */
+  virtual void execute_parallel(const std::vector<std::string> &dirty_node_ids,
+                                const ExecuteOptions           &options);
   /**
    * @brief A map of node IDs to shared pointers of Node objects.
    */
