@@ -5,6 +5,7 @@
 #include <set>
 #include <thread>
 
+#include "gnode/logger.hpp"
 #include "gnode/thread_pool.hpp"
 #include "nodes.hpp"
 
@@ -403,11 +404,13 @@ TEST(ParallelGraphUpdate, GraphWorkerMultiGraphSelectiveCancel)
   worker.cancel(g_a.get());
   worker.finish();
 
+  auto *node_a = g_a->get_node_ref_by_id<LifecycleNode>(nid_a);
   auto *node_b = g_b->get_node_ref_by_id<LifecycleNode>(nid_b);
+  ASSERT_NE(node_a, nullptr);
   ASSERT_NE(node_b, nullptr);
+  EXPECT_FALSE(node_a->computed.load());
   EXPECT_TRUE(node_b->computed.load());
   EXPECT_TRUE(b_finished.load());
-  (void)nid_a;
 }
 
 class ThrowingWorkerNode : public gnode::Node
@@ -487,15 +490,15 @@ TEST(ParallelGraphUpdate, GraphWorkerHoldAndResume)
   };
 
   worker.request(*g);
-  worker.hold();
+  EXPECT_TRUE(worker.hold());
+  EXPECT_TRUE(held_true_seen.load());
   worker.request(*g);
+  EXPECT_TRUE(held_false_seen.load());
   worker.finish();
 
   auto *node = g->get_node_ref_by_id<LifecycleNode>(nid);
   ASSERT_NE(node, nullptr);
   EXPECT_TRUE(node->computed.load());
-  (void)held_true_seen;
-  (void)held_false_seen;
 }
 
 TEST(ParallelGraphUpdate, ThreadPoolDetachedEnqueue)
@@ -545,19 +548,90 @@ TEST(ParallelGraphUpdate, GraphWorkerStressRequestStopFinish)
   EXPECT_TRUE(node2->computed.load());
 }
 
+namespace
+{
+class ScopedPostHook
+{
+public:
+  explicit ScopedPostHook(
+      std::function<void(std::function<void()>)> hook)
+      : previous(gnode::GraphWorker::post_to_caller)
+  {
+    gnode::GraphWorker::set_post_to_caller(std::move(hook));
+  }
+
+  ~ScopedPostHook()
+  {
+    gnode::GraphWorker::set_post_to_caller(std::move(this->previous));
+  }
+
+  ScopedPostHook(const ScopedPostHook &) = delete;
+  ScopedPostHook &operator=(const ScopedPostHook &) = delete;
+
+private:
+  std::function<void(std::function<void()>)> previous;
+};
+
+class GateNode : public gnode::Node
+{
+public:
+  std::shared_ptr<std::promise<void>> started;
+  std::shared_future<void>            release;
+  std::atomic<bool>                   ran = false;
+
+  GateNode(std::shared_ptr<std::promise<void>> started = nullptr,
+           std::shared_future<void>            release = {})
+      : gnode::Node("GateNode"),
+        started(std::move(started)),
+        release(std::move(release))
+  {
+    this->add_port<float>(gnode::PortType::IN, "in");
+    this->add_port<float>(gnode::PortType::OUT, "out");
+  }
+
+  void compute() override
+  {
+    if (this->started) this->started->set_value();
+    if (this->release.valid()) this->release.wait();
+
+    this->ran = true;
+    auto *in = this->get_value_ref<float>("in");
+    auto *out = this->get_value_ref<float>("out");
+    *out = in ? (*in + 1.f) : 1.f;
+  }
+};
+
+class PostingNode : public gnode::Node
+{
+public:
+  gnode::GraphWorker *p_worker;
+  std::atomic<bool>  *p_posted_ran;
+
+  PostingNode(gnode::GraphWorker *p_worker, std::atomic<bool> *p_posted_ran)
+      : gnode::Node("PostingNode"),
+        p_worker(p_worker),
+        p_posted_ran(p_posted_ran)
+  {
+    this->add_port<float>(gnode::PortType::OUT, "out");
+  }
+
+  void compute() override
+  {
+    this->p_worker->post([flag = this->p_posted_ran]() { *flag = true; });
+  }
+};
+} // namespace
+
 TEST(ParallelGraphUpdate, PostedCallbacksAreDiscardedAfterDestruction)
 {
   std::vector<std::function<void()>> callbacks;
-  auto                               previous_hook = std::exchange(
-      gnode::GraphWorker::post_to_caller,
-      [&callbacks](std::function<void()> callback)
-      { callbacks.push_back(std::move(callback)); });
-  bool called = false;
+  bool                               called = false;
   {
+    ScopedPostHook hook([&callbacks](std::function<void()> callback)
+                        { callbacks.push_back(std::move(callback)); });
     gnode::GraphWorker worker;
     worker.post([&called]() { called = true; });
   }
-  gnode::GraphWorker::post_to_caller = std::move(previous_hook);
   ASSERT_EQ(callbacks.size(), 1u);
   callbacks.front()();
   EXPECT_FALSE(called);
@@ -566,20 +640,19 @@ TEST(ParallelGraphUpdate, PostedCallbacksAreDiscardedAfterDestruction)
 TEST(ParallelGraphUpdate, DestructionWaitsForRunningPostedCallback)
 {
   std::vector<std::function<void()>> callbacks;
-  auto                               previous_hook = std::exchange(
-      gnode::GraphWorker::post_to_caller,
-      [&callbacks](std::function<void()> callback)
-      { callbacks.push_back(std::move(callback)); });
   auto               worker = std::make_unique<gnode::GraphWorker>();
   std::promise<void> entered, release, destroying;
   auto               released = release.get_future().share();
-  worker->post(
-      [&entered, released]()
-      {
-        entered.set_value();
-        released.wait();
-      });
-  gnode::GraphWorker::post_to_caller = std::move(previous_hook);
+  {
+    ScopedPostHook hook([&callbacks](std::function<void()> callback)
+                        { callbacks.push_back(std::move(callback)); });
+    worker->post(
+        [&entered, released]()
+        {
+          entered.set_value();
+          released.wait();
+        });
+  }
   ASSERT_EQ(callbacks.size(), 1u);
   auto callback = std::async(std::launch::async, std::move(callbacks.front()));
   entered.get_future().wait();
@@ -596,4 +669,247 @@ TEST(ParallelGraphUpdate, DestructionWaitsForRunningPostedCallback)
   release.set_value();
   callback.get();
   destruction.get();
+}
+
+TEST(ParallelGraphUpdate, GraphWorkerFinishAfterPreemptedChain)
+{
+  auto g = std::make_shared<gnode::Graph>("preempted_chain");
+
+  auto a_started = std::make_shared<std::promise<void>>();
+  auto a_release = std::make_shared<std::promise<void>>();
+  auto a_started_fut = a_started->get_future();
+  auto a_release_fut = a_release->get_future().share();
+
+  auto id_a = g->add_node<GateNode>(a_started, a_release_fut);
+  auto id_b = g->add_node<GateNode>();
+  auto id_c = g->add_node<GateNode>();
+
+  g->new_link(id_a, "out", id_b, "in");
+  g->new_link(id_b, "out", id_c, "in");
+
+  std::vector<std::function<void()>> posted;
+  std::mutex                         posted_mutex;
+  ScopedPostHook                     hook(
+      [&posted, &posted_mutex](std::function<void()> cb)
+      {
+        std::lock_guard<std::mutex> lock(posted_mutex);
+        posted.push_back(std::move(cb));
+      });
+
+  gnode::GraphWorker       worker;
+  std::vector<std::string> ids = {id_a};
+  ASSERT_TRUE(worker.request(*g, &ids));
+
+  // Execute start_next() on caller thread
+  ASSERT_EQ(posted.size(), 1u);
+  auto start_cb = std::move(posted.front());
+  posted.clear();
+  start_cb();
+
+  // Wait until A is running, then hold so B and C are left unstarted
+  a_started_fut.wait();
+  ASSERT_TRUE(worker.hold());
+  a_release->set_value();
+
+  // Finish must compute the remaining B and C nodes instead of dropping them
+  worker.finish();
+
+  auto *node_b = g->get_node_ref_by_id<GateNode>(id_b);
+  auto *node_c = g->get_node_ref_by_id<GateNode>(id_c);
+  ASSERT_NE(node_b, nullptr);
+  ASSERT_NE(node_c, nullptr);
+  EXPECT_TRUE(node_b->ran.load());
+  EXPECT_TRUE(node_c->ran.load());
+  EXPECT_FLOAT_EQ(*node_c->get_value_ref<float>("out"), 3.f);
+}
+
+TEST(ParallelGraphUpdate, GraphWorkerFinishExceptionIsolationAndFlush)
+{
+  auto g_bad = std::make_shared<gnode::Graph>("bad_finish_iso");
+  g_bad->add_node<ThrowingWorkerNode>();
+
+  std::atomic<bool>  posted_ran = false;
+  gnode::GraphWorker worker;
+
+  auto g_good = std::make_shared<gnode::Graph>("good_finish_iso");
+  g_good->add_node<PostingNode>(&worker, &posted_ran);
+
+  std::atomic<int> fail_count = 0;
+  worker.failed = [&fail_count](std::exception_ptr err)
+  {
+    if (err) ++fail_count;
+  };
+
+  std::vector<std::function<void()>> deferred;
+  ScopedPostHook hook([&deferred](std::function<void()> cb)
+                      { deferred.push_back(std::move(cb)); });
+
+  // Request bad twice (coalesced) and good once; nothing runs until finish()
+  worker.request(*g_bad);
+  worker.request(*g_bad);
+  worker.request(*g_good);
+
+  worker.finish();
+
+  EXPECT_EQ(fail_count.load(), 1);
+  // Callback posted by g_good must have flushed synchronously inside finish()
+  EXPECT_TRUE(posted_ran.load());
+}
+
+TEST(ParallelGraphUpdate, GraphWorkerFinishResetsDepthOnPlanThrow)
+{
+  auto g_cycle = std::make_shared<gnode::Graph>("cycle_finish");
+  auto id_a = g_cycle->add_node<Add>();
+  g_cycle->new_link(id_a, "a + b", id_a, "a");
+
+  std::vector<std::function<void()>> posted;
+  ScopedPostHook hook([&posted](std::function<void()> cb)
+                      { posted.push_back(std::move(cb)); });
+
+  gnode::GraphWorker worker;
+  worker.request(*g_cycle);
+
+  EXPECT_THROW(worker.finish(), std::runtime_error);
+
+  posted.clear();
+  bool post_dispatched = false;
+  worker.post([&post_dispatched]() { post_dispatched = true; });
+  ASSERT_EQ(posted.size(), 1u);
+  posted.front()();
+  EXPECT_TRUE(post_dispatched);
+}
+
+TEST(ParallelGraphUpdate, GraphWorkerRejectsNonSharedGraph)
+{
+  gnode::Graph       stack_graph("stack_only");
+  gnode::GraphWorker worker;
+
+  EXPECT_THROW(worker.request(stack_graph), std::invalid_argument);
+}
+
+TEST(ParallelGraphUpdate, GraphWorkerCycleReportedViaFailed)
+{
+  auto g_cycle = std::make_shared<gnode::Graph>("cycle_worker");
+  auto id_a = g_cycle->add_node<Add>();
+  g_cycle->new_link(id_a, "a + b", id_a, "a");
+
+  gnode::GraphWorker worker;
+  std::atomic<bool>  failed_called = false;
+  worker.failed = [&failed_called](std::exception_ptr err)
+  {
+    if (err) failed_called = true;
+  };
+
+  worker.request(*g_cycle);
+  worker.finish();
+
+  EXPECT_TRUE(failed_called.load());
+}
+
+TEST(ParallelGraphUpdate, GraphWorkerPreservesGraphCancelCallback)
+{
+  auto g = std::make_shared<gnode::Graph>("preserve_cancel_cb");
+  g->add_node<LifecycleNode>();
+
+  bool custom_called = false;
+  g->cancel_update_callback = [&custom_called](const std::string &)
+  {
+    custom_called = true;
+    return false;
+  };
+
+  gnode::GraphWorker worker;
+  worker.request(*g);
+  worker.finish();
+
+  ASSERT_NE(g->cancel_update_callback, nullptr);
+  EXPECT_FALSE(g->cancel_update_callback("x"));
+  EXPECT_TRUE(custom_called);
+}
+
+TEST(ParallelGraphUpdate, GraphWorkerNestedSubGraphCancellation)
+{
+  auto child = std::make_shared<gnode::Graph>("cancel_child");
+  auto n1_started = std::make_shared<std::promise<void>>();
+  auto n1_release = std::make_shared<std::promise<void>>();
+  auto n1_started_fut = n1_started->get_future();
+  auto n1_release_fut = n1_release->get_future().share();
+
+  auto id_1 = child->add_node<GateNode>(n1_started, n1_release_fut);
+  auto id_2 = child->add_node<GateNode>();
+  child->new_link(id_1, "out", id_2, "in");
+
+  auto sg = std::make_shared<gnode::SubGraphNode>("sg", child);
+  auto root = std::make_shared<gnode::Graph>("cancel_root");
+  root->add_node(sg, "sg");
+
+  std::vector<std::function<void()>> posted;
+  std::mutex                         posted_mutex;
+  ScopedPostHook                     hook(
+      [&posted, &posted_mutex](std::function<void()> cb)
+      {
+        std::lock_guard<std::mutex> lock(posted_mutex);
+        posted.push_back(std::move(cb));
+      });
+
+  gnode::GraphWorker worker;
+  ASSERT_TRUE(worker.request(*root));
+
+  ASSERT_EQ(posted.size(), 1u);
+  auto start_cb = std::move(posted.front());
+  posted.clear();
+  start_cb();
+
+  n1_started_fut.wait();
+  ASSERT_TRUE(worker.hold());
+  n1_release->set_value();
+
+  worker.stop();
+
+  auto *node_2 = child->get_node_ref_by_id<GateNode>(id_2);
+  ASSERT_NE(node_2, nullptr);
+  EXPECT_FALSE(node_2->ran.load());
+}
+
+TEST(ParallelGraphUpdate, SelectiveAsyncUpdateDetectsCycle)
+{
+  gnode::Graph g;
+  auto         root = g.add_node<Value>(1.f);
+  auto         a = g.add_node<Add>();
+  auto         b = g.add_node<Add>();
+  g.new_link(root, "value", a, "a");
+  g.new_link(a, "a + b", b, "a");
+  g.new_link(b, "a + b", a, "b");
+
+  EXPECT_THROW(g.update_async(root).get(), std::runtime_error);
+}
+
+TEST(ParallelGraphUpdate, ThreadPoolTryEnqueueAfterStop)
+{
+  gnode::ThreadPool pool(2);
+  pool.stop_and_join();
+
+  EXPECT_FALSE(pool.try_enqueue_detached([]() {}));
+  EXPECT_FALSE(pool.try_enqueue_detached({}));
+}
+
+TEST(ParallelGraphUpdate, ConcurrentLoggerInitialization)
+{
+  std::vector<std::thread> threads;
+  threads.reserve(8);
+
+  for (int i = 0; i < 8; ++i)
+  {
+    threads.emplace_back(
+        []()
+        {
+          for (int j = 0; j < 20; ++j)
+            gnode::Logger::log()->trace("concurrent log {}", j);
+        });
+  }
+
+  for (auto &t : threads)
+    t.join();
+
+  SUCCEED();
 }

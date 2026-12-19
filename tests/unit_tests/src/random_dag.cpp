@@ -49,12 +49,15 @@ TEST(GraphStress, RandomDAG_Correctness)
 
   EXPECT_NO_THROW(g.update());
 
-  // verify last node
-  auto *node = g.get_node_ref_by_id<Add>(ids.back());
-  ASSERT_NE(node, nullptr);
+  // verify all nodes
+  for (int i = NV; i < N; ++i)
+  {
+    auto *node = g.get_node_ref_by_id<Add>(ids[i]);
+    ASSERT_NE(node, nullptr);
 
-  auto *out = node->get_value_ref<float>("a + b");
-  ASSERT_NE(out, nullptr);
+    auto *out = node->get_value_ref<float>("a + b");
+    ASSERT_NE(out, nullptr);
 
-  EXPECT_FLOAT_EQ(*out, expected.back());
+    EXPECT_FLOAT_EQ(*out, expected[i]);
+  }
 }

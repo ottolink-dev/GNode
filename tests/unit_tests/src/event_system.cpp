@@ -1,6 +1,7 @@
 #include "gnode.hpp"
 #include "nodes.hpp"
 #include <gtest/gtest.h>
+#include <thread>
 
 // Test case for basic Event/EventConnection functionality
 TEST(EventSystem, BasicSubscriptionAndNotify)
@@ -166,4 +167,37 @@ TEST(EventSystem, GraphEvents)
   EXPECT_EQ(update_sequence[4].first, id_add);
   EXPECT_EQ(update_sequence[5].second, false); // after add
   EXPECT_EQ(update_sequence[5].first, id_add);
+}
+
+TEST(EventSystem, MoveAndOutlivedDisconnect)
+{
+  gnode::Event<int>      event;
+  int                    received = 0;
+  gnode::EventConnection conn = event.subscribe([&received](int v)
+                                                { received = v; });
+
+  gnode::Event<int> moved_event(std::move(event));
+  moved_event.notify(42);
+  EXPECT_EQ(received, 42);
+
+  EXPECT_NO_THROW(conn.disconnect());
+  moved_event.notify(99);
+  EXPECT_EQ(received, 42);
+}
+
+TEST(EventSystem, ConcurrentDestroyAndDisconnect)
+{
+  for (int i = 0; i < 200; ++i)
+  {
+    auto event = std::make_unique<gnode::Event<int>>();
+    auto conn = event->subscribe([](int) {});
+
+    std::thread t1([&conn]() { conn.disconnect(); });
+    std::thread t2([&event]() { event.reset(); });
+
+    t1.join();
+    t2.join();
+  }
+
+  SUCCEED();
 }
