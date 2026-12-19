@@ -102,6 +102,12 @@ public:
    * OpenMP init). */
   static inline std::function<void()> thread_setup;
 
+  /** Thread-safe setters for static hooks. */
+  static void set_enabled(std::function<bool()> callback);
+  static void set_post_to_caller(
+      std::function<void(std::function<void()>)> callback);
+  static void set_thread_setup(std::function<void()> callback);
+
   // --- Instance Callbacks ---
 
   /** Callback invoked when an update pass terminates with an unhandled
@@ -153,9 +159,12 @@ private:
   std::atomic<int>  pass = 0;
 
   // Flush coordination state during finish()
-  std::atomic<bool>                  is_finishing = false;
   std::mutex                         flush_mutex;
+  int                                finish_depth = 0;
   std::vector<std::function<void()>> flush_callbacks;
+
+  // Guards reads/writes of static hook callbacks
+  static inline std::mutex hooks_mutex;
 };
 
 } // namespace gnode

@@ -16,6 +16,7 @@
 #include <memory>
 #include <mutex>
 #include <queue>
+#include <stdexcept>
 #include <thread>
 #include <vector>
 
@@ -84,6 +85,8 @@ public:
    */
   void enqueue_detached(std::function<void()> task)
   {
+    if (!task) return;
+
     {
       std::unique_lock<std::mutex> lock(this->queue_mutex);
       if (this->stop) throw std::runtime_error("enqueue on stopped ThreadPool");
@@ -91,6 +94,25 @@ public:
     }
 
     this->cv.notify_one();
+  }
+
+  /**
+   * @brief Try to enqueue a fire-and-forget task without throwing if stopped.
+   * @return true if the task was accepted, false if the pool is stopped or the
+   * task is empty.
+   */
+  bool try_enqueue_detached(std::function<void()> task)
+  {
+    if (!task) return false;
+
+    {
+      std::unique_lock<std::mutex> lock(this->queue_mutex);
+      if (this->stop) return false;
+      this->tasks.emplace(std::move(task));
+    }
+
+    this->cv.notify_one();
+    return true;
   }
 
   /**

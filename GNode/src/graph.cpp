@@ -282,12 +282,18 @@ std::vector<std::string> Graph::get_nodes_to_update(
 
   // --- check upstream dependencies
 
+  std::unordered_set<std::string> requested_ids(node_ids.begin(),
+                                                node_ids.end());
+
   auto connectivity_up = this->get_connectivity_upstream();
 
   for (const auto &node_id : node_ids)
   {
     for (const auto &id_up : connectivity_up[node_id])
     {
+      // Skip upstreams that are part of this same update batch.
+      if (requested_ids.contains(id_up)) continue;
+
       Node *p_node = this->get_node(id_up);
 
       if (p_node && p_node->is_dirty)
@@ -760,10 +766,9 @@ void Graph::execute_parallel(const std::vector<std::string> &dirty_node_ids,
   {
     if (cancelled.load()) return;
 
-    pool.enqueue_detached(
+    pool.try_enqueue_detached(
         [this,
          nid,
-         &pool,
          &in_degree,
          &dirty_dw,
          &sync_mutex,
@@ -802,11 +807,31 @@ void Graph::execute_parallel(const std::vector<std::string> &dirty_node_ids,
             this->get_node_ref_by_id(nid)->update();
 
             this->graph_progress_event.notify(nid, sorted_id, false);
+
+            if (cancelled.load()) return;
+
+            // Decrement in-degree of downstream dirty nodes
+            for (const auto &dw_id : dirty_dw.at(nid))
+            {
+              int prev_deg = in_degree.at(dw_id)->fetch_sub(1);
+
+              if (prev_deg == 1)
+              {
+                // All upstream dependencies complete for dw_id; schedule dw_id
+                schedule_node(dw_id);
+              }
+            }
+
+            if (--remaining_nodes == 0)
+            {
+              std::lock_guard<std::mutex> lock(sync_mutex);
+              sync_cv.notify_all();
+            }
           }
           catch (...)
           {
-            // Capture first exception thrown by a node and trigger cancellation
-            // to unblock the waiting thread and prevent deadlocks
+            // Capture first exception thrown by a node or scheduler step and
+            // trigger cancellation to unblock the waiting thread.
             {
               std::lock_guard<std::mutex> lock(error_mutex);
               if (!captured_error) captured_error = std::current_exception();
@@ -819,28 +844,6 @@ void Graph::execute_parallel(const std::vector<std::string> &dirty_node_ids,
               std::lock_guard<std::mutex> lock(sync_mutex);
               sync_cv.notify_all();
             }
-
-            return;
-          }
-
-          if (cancelled.load()) return;
-
-          // Decrement in-degree of downstream dirty nodes
-          for (const auto &dw_id : dirty_dw.at(nid))
-          {
-            int prev_deg = in_degree.at(dw_id)->fetch_sub(1);
-
-            if (prev_deg == 1)
-            {
-              // All upstream dependencies complete for dw_id; schedule dw_id
-              schedule_node(dw_id);
-            }
-          }
-
-          if (--remaining_nodes == 0)
-          {
-            std::lock_guard<std::mutex> lock(sync_mutex);
-            sync_cv.notify_all();
           }
         });
   };
