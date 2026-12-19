@@ -8,6 +8,8 @@
 #include "gnode/node.hpp"
 
 #include <algorithm>
+#include <optional>
+#include <stdexcept>
 
 namespace gnode
 {
@@ -113,6 +115,17 @@ bool GraphWorker::check_cancel(int pass, const std::string &node_id)
   return false;
 }
 
+void GraphWorker::notify_held_state(bool should_be_held)
+{
+  this->held = should_be_held;
+
+  if (this->held_notified == should_be_held) return;
+
+  this->held_notified = should_be_held;
+  auto callback = this->held_changed;
+  if (callback) callback(should_be_held);
+}
+
 void GraphWorker::cancel(const Graph *p_graph)
 {
   std::lock_guard<std::recursive_mutex> lock(this->callback_state->mutex);
@@ -120,14 +133,17 @@ void GraphWorker::cancel(const Graph *p_graph)
   Logger::log()->trace("GraphWorker::cancel: graph {}",
                        p_graph ? p_graph->get_id() : "all");
 
-  this->stop();
+  if (!p_graph || this->graph.get() == p_graph)
+    this->stop_internal(/*reschedule=*/false);
+
   std::erase_if(this->jobs,
                 [p_graph](const Job &job)
                 { return !p_graph || job.graph.lock().get() == p_graph; });
 
-  if (this->jobs.empty() && std::exchange(this->held, false) &&
-      this->held_changed)
-    this->held_changed(false);
+  if (this->jobs.empty() && this->held)
+    this->notify_held_state(false);
+  else if (!this->jobs.empty() && !this->held && !this->thread.joinable())
+    this->schedule_start_next();
 }
 
 void GraphWorker::end_pass()
@@ -163,6 +179,10 @@ void GraphWorker::end_pass()
 
   auto job = this->find_job(*graph);
 
+  std::function<void(std::exception_ptr)> pending_failed;
+  std::exception_ptr                      pending_error;
+  std::function<void()>                   pending_finished;
+
   if (this->error)
   {
     // only drop queued jobs for the failing graph; keep other graphs' jobs
@@ -170,7 +190,8 @@ void GraphWorker::end_pass()
                   [&graph](const Job &j)
                   { return j.graph.lock().get() == graph.get(); });
 
-    if (this->failed) this->failed(std::exchange(this->error, nullptr));
+    pending_failed = this->failed;
+    pending_error = std::exchange(this->error, nullptr);
   }
   else if (!left.empty() || job != this->jobs.end())
   {
@@ -203,20 +224,38 @@ void GraphWorker::end_pass()
       }
     }
 
-    this->jobs.push_front(std::move(resumed));
+    // Round-robin: append to the back so continuously preempted graphs do not
+    // starve other queued graphs.
+    this->jobs.push_back(std::move(resumed));
   }
   else if (graph->update_finished)
   {
     Logger::log()->trace(
         "GraphWorker::end_pass: update completely finished for graph '{}'",
         graph->get_id());
-    graph->update_finished();
+    pending_finished = graph->update_finished;
   }
 
-  if (this->held && !this->jobs.empty() && this->held_changed)
-    this->held_changed(true);
-
   this->cancelled = false;
+
+  std::optional<bool> pending_held_change;
+  if (this->held && this->jobs.empty())
+  {
+    this->held = false;
+    if (std::exchange(this->held_notified, false)) pending_held_change = false;
+  }
+  else if (this->held && !this->jobs.empty() && !this->held_notified)
+  {
+    this->held_notified = true;
+    pending_held_change = true;
+  }
+
+  auto pending_held_cb = pending_held_change.has_value() ? this->held_changed
+                                                         : nullptr;
+
+  if (pending_held_cb) pending_held_cb(*pending_held_change);
+  if (pending_failed) pending_failed(std::move(pending_error));
+  if (pending_finished) pending_finished();
 }
 
 void GraphWorker::finish()
@@ -226,7 +265,7 @@ void GraphWorker::finish()
   Logger::log()->trace("GraphWorker::finish: flushing {} queued jobs",
                        this->jobs.size());
 
-  this->stop();
+  this->stop_internal(/*reschedule=*/false);
 
   struct FinishGuard
   {
@@ -285,8 +324,9 @@ void GraphWorker::finish()
         if (graph->get_node(node_id)) ids.push_back(node_id);
     }
 
-    auto planned = job.all ? graph->topological_sort(ids)
-                           : graph->get_nodes_to_update(ids);
+    auto planned = graph->plan_update_nodes(ids,
+                                            job.all,
+                                            /*throw_on_cycle=*/true);
 
     if (planned.empty())
     {
@@ -342,9 +382,7 @@ void GraphWorker::finish()
         continue;
       }
 
-      if (this->jobs.empty() && std::exchange(this->held, false) &&
-          this->held_changed)
-        this->held_changed(false);
+      if (this->jobs.empty() && this->held) this->notify_held_state(false);
 
       throw;
     }
@@ -366,8 +404,7 @@ void GraphWorker::finish()
       callback();
   }
 
-  if (std::exchange(this->held, false) && this->held_changed)
-    this->held_changed(false);
+  if (this->held) this->notify_held_state(false);
 }
 
 bool GraphWorker::hold()
@@ -384,8 +421,8 @@ bool GraphWorker::hold()
 
   if (this->thread.joinable())
     this->cancelled = true;
-  else if (this->held_changed)
-    this->held_changed(true);
+  else
+    this->notify_held_state(true);
 
   return true;
 }
@@ -448,10 +485,15 @@ bool GraphWorker::request(Graph                          &graph,
     return false;
   }
 
+  auto weak_graph = graph.weak_from_this();
+  if (weak_graph.expired())
+    throw std::invalid_argument(
+        "GraphWorker::request: graph must be managed by std::shared_ptr");
+
   auto job = this->find_job(graph);
 
   if (job == this->jobs.end())
-    job = this->jobs.insert(job, Job{.graph = graph.weak_from_this()});
+    job = this->jobs.insert(job, Job{.graph = std::move(weak_graph)});
 
   if (!p_node_ids)
   {
@@ -470,8 +512,7 @@ bool GraphWorker::request(Graph                          &graph,
 
   if (this->graph.get() == &graph) this->cancelled = true;
 
-  if (std::exchange(this->held, false) && this->held_changed)
-    this->held_changed(false);
+  if (this->held) this->notify_held_state(false);
 
   this->schedule_start_next();
   return true;
@@ -514,8 +555,9 @@ void GraphWorker::start_next()
       continue;
     }
 
-    auto planned = job.all ? graph->topological_sort(ids)
-                           : graph->get_nodes_to_update(ids);
+    auto planned = graph->plan_update_nodes(ids,
+                                            job.all,
+                                            /*throw_on_cycle=*/true);
 
     if (planned.empty())
     {
@@ -567,17 +609,17 @@ void GraphWorker::start_next()
           }
 
           this->post(
-              [this, pass]()
+              [this, state = this->callback_state, pass]()
               {
                 if (pass != this->pass) return;
                 this->end_pass();
-                this->start_next();
+                if (state->alive) this->start_next();
               });
         });
   }
 }
 
-void GraphWorker::stop()
+void GraphWorker::stop_internal(bool reschedule)
 {
   std::lock_guard<std::recursive_mutex> lock(this->callback_state->mutex);
 
@@ -588,7 +630,9 @@ void GraphWorker::stop()
   this->cancelled = true;
   this->end_pass();
 
-  this->schedule_start_next();
+  if (reschedule) this->schedule_start_next();
 }
+
+void GraphWorker::stop() { this->stop_internal(/*reschedule=*/true); }
 
 } // namespace gnode

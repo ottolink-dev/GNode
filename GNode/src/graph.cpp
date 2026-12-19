@@ -41,14 +41,23 @@ void helper_mark_dirty(
 std::string Graph::add_node(const std::shared_ptr<Node> &p_node,
                             const std::string           &id)
 {
+  if (!p_node)
+    throw std::invalid_argument("Graph::add_node: node pointer cannot be null");
+
   std::string node_id = id;
 
-  // Use node pointer as ID if none is provided
-  if (node_id.empty()) node_id = std::to_string(id_count++);
-
-  // Check if the ID is available
-  if (!this->is_node_id_available(node_id))
+  // Generate the next unused numeric ID if none is provided
+  if (node_id.empty())
+  {
+    do
+    {
+      node_id = std::to_string(this->id_count++);
+    } while (!this->is_node_id_available(node_id));
+  }
+  else if (!this->is_node_id_available(node_id))
+  {
     throw std::runtime_error("Node ID already used: " + node_id);
+  }
 
   // Add the node to the map and store the ID within the node (in case of)
   this->nodes[node_id] = p_node;
@@ -62,6 +71,9 @@ std::string Graph::add_node(const std::shared_ptr<Node> &p_node,
 
 void Graph::clear()
 {
+  for (auto &[_, p_node] : this->nodes)
+    if (p_node) p_node->set_p_graph(nullptr);
+
   this->nodes.clear();
   this->links.clear();
   this->id_count = 0;
@@ -268,28 +280,37 @@ std::vector<LinkView> Graph::get_link_views(const std::string &node_id) const
   return link_views;
 }
 
-std::vector<std::string> Graph::get_nodes_to_update(
-    const std::vector<std::string> &node_ids)
+std::vector<std::string> Graph::plan_update_nodes(
+    const std::vector<std::string> &node_ids,
+    bool                            all,
+    bool                            throw_on_cycle) const
 {
-  // --- validate input nodes
+  if (all)
+  {
+    std::vector<std::string> sorted = this->topological_sort(node_ids);
+
+    if (throw_on_cycle && sorted.size() != node_ids.size())
+      throw std::runtime_error(
+          "Graph::plan_update_nodes: cycle detected in nodes to update.");
+
+    return sorted;
+  }
 
   for (const auto &node_id : node_ids)
   {
-    if (this->is_node_id_available(node_id))
+    if (!this->nodes.contains(node_id))
       throw std::runtime_error("Graph::get_nodes_to_update: unknown node id: " +
                                node_id);
   }
 
-  // --- check upstream dependencies
-
   std::unordered_set<std::string> requested_ids(node_ids.begin(),
                                                 node_ids.end());
 
-  auto connectivity_up = this->get_connectivity_upstream();
+  const auto connectivity_up = this->get_connectivity_upstream();
 
   for (const auto &node_id : node_ids)
   {
-    for (const auto &id_up : connectivity_up[node_id])
+    for (const auto &id_up : connectivity_up.at(node_id))
     {
       // Skip upstreams that are part of this same update batch.
       if (requested_ids.contains(id_up)) continue;
@@ -304,26 +325,32 @@ std::vector<std::string> Graph::get_nodes_to_update(
     }
   }
 
-  // --- collect downstream dirty nodes
-
-  std::vector<std::string> dirty_node_ids = {};
-
-  auto connectivity_dw = this->get_connectivity_downstream();
+  std::vector<std::string> dirty_node_ids;
+  const auto               connectivity_dw = this->get_connectivity_downstream();
 
   for (const auto &node_id : node_ids)
     helper_mark_dirty(node_id, dirty_node_ids, connectivity_dw);
 
-  // --- remove duplicates
-
   std::sort(dirty_node_ids.begin(), dirty_node_ids.end());
-
   dirty_node_ids.erase(
       std::unique(dirty_node_ids.begin(), dirty_node_ids.end()),
       dirty_node_ids.end());
 
-  // --- topological ordering
+  std::vector<std::string> sorted = this->topological_sort(dirty_node_ids);
 
-  return topological_sort(dirty_node_ids);
+  if (throw_on_cycle && sorted.size() != dirty_node_ids.size())
+    throw std::runtime_error(
+        "Graph::plan_update_nodes: cycle detected in nodes to update.");
+
+  return sorted;
+}
+
+std::vector<std::string> Graph::get_nodes_to_update(
+    const std::vector<std::string> &node_ids)
+{
+  return this->plan_update_nodes(node_ids,
+                                 /*all=*/false,
+                                 /*throw_on_cycle=*/false);
 }
 
 std::vector<std::string> Graph::get_nodes_to_update(const std::string &node_id)
@@ -366,7 +393,6 @@ bool Graph::is_reachable(const std::string              &start,
   return false;
 }
 
-// connect two nodes, note that data types are not verified
 bool Graph::new_link(const std::string &from,
                      int                port_from,
                      const std::string &to,
@@ -374,12 +400,11 @@ bool Graph::new_link(const std::string &from,
 {
   Link new_link(from, port_from, to, port_to);
 
-  // Check if the link already exists
+  // Check if the exact link already exists
   if (std::find(this->links.begin(), this->links.end(), new_link) !=
       this->links.end())
     return false;
 
-  // Get the output data from the source node
   auto from_node_it = this->nodes.find(from);
   if (from_node_it == this->nodes.end())
     throw std::runtime_error("Source node not found: " + from);
@@ -388,13 +413,33 @@ bool Graph::new_link(const std::string &from,
   if (to_node_it == this->nodes.end())
     throw std::runtime_error("Destination node not found: " + to);
 
-  std::shared_ptr<BaseData> from_data = from_node_it->second->get_output_data(
-      port_from);
+  auto *p_from_node = from_node_it->second.get();
+  auto *p_to_node = to_node_it->second.get();
 
-  // Set the input data on the destination node
-  to_node_it->second->set_input_data(from_data, port_to);
+  std::shared_ptr<BaseData> from_data = p_from_node->get_output_data(port_from);
 
-  // Add the new link to the list of links
+  // Validate destination port index and direction before type check
+  if (port_to < 0 || port_to >= p_to_node->get_nports())
+    throw std::out_of_range("Invalid input port index");
+
+  if (p_to_node->get_ports()[port_to]->get_port_type() != PortType::IN)
+    throw std::invalid_argument("Invalid port type, should be an input");
+
+  // Reject incompatible port types instead of storing a null weak_ptr and a
+  // dangling Link entry.
+  if (p_from_node->get_data_type(port_from) !=
+      p_to_node->get_data_type(port_to))
+    return false;
+
+  // Bind the input data on the destination node
+  p_to_node->set_input_data(from_data, port_to);
+
+  // Replace any previous link targeting the same destination input port so
+  // topology stays consistent with the active data binding.
+  std::erase_if(this->links,
+                [&to, port_to](const Link &existing)
+                { return existing.to == to && existing.port_to == port_to; });
+
   this->links.push_back(new_link);
 
   return true;
@@ -459,10 +504,48 @@ void Graph::print()
 
   for (const auto &link : this->links)
   {
-    LinkView view(link, *this->nodes.at(link.from), *this->nodes.at(link.to));
+    auto *p_from = this->get_node(link.from);
+    auto *p_to = this->get_node(link.to);
+
+    if (!p_from || !p_to) continue;
+
+    LinkView view(link, *p_from, *p_to);
     view.print(/* indent */ 2);
   }
   std::cout << "\n";
+}
+
+void Graph::on_node_port_removed(const std::string &node_id, int port_index)
+{
+  for (auto it = this->links.begin(); it != this->links.end();)
+  {
+    const bool matches_from = (it->from == node_id &&
+                               it->port_from == port_index);
+    const bool matches_to = (it->to == node_id && it->port_to == port_index);
+
+    if (matches_from || matches_to)
+    {
+      if (matches_from)
+      {
+        if (auto *p_to = this->get_node(it->to))
+        {
+          if (it->port_to >= 0 && it->port_to < p_to->get_nports() &&
+              p_to->get_ports()[it->port_to]->get_port_type() == PortType::IN)
+          {
+            p_to->set_input_data(nullptr, it->port_to);
+          }
+        }
+      }
+
+      it = this->links.erase(it);
+      continue;
+    }
+
+    if (it->from == node_id && it->port_from > port_index) --it->port_from;
+    if (it->to == node_id && it->port_to > port_index) --it->port_to;
+
+    ++it;
+  }
 }
 
 bool Graph::remove_link(const std::string &from,
@@ -481,8 +564,12 @@ bool Graph::remove_link(const std::string &from,
   if (to_node_it == this->nodes.end())
     throw std::runtime_error("Destination node not found: " + to);
 
-  // Disconnect nodes by setting the input data to null
-  to_node_it->second->set_input_data(nullptr, port_to);
+  // Disconnect nodes by setting the input data to null if port is still valid
+  if (port_to >= 0 && port_to < to_node_it->second->get_nports() &&
+      to_node_it->second->get_ports()[port_to]->get_port_type() == PortType::IN)
+  {
+    to_node_it->second->set_input_data(nullptr, port_to);
+  }
 
   // Remove the link from the list of links
   this->links.erase(link_it);
@@ -509,19 +596,25 @@ bool Graph::remove_link(const std::string &from,
 
 void Graph::remove_node(const std::string &id)
 {
-  if (this->is_node_id_available(id))
+  auto node_it = this->nodes.find(id);
+  if (node_it == this->nodes.end())
     throw std::runtime_error("Unknown node ID: " + id);
 
-  // Disconnect node by clearing input data on connected nodes
+  // Disconnect node by clearing input data on connected downstream nodes
   for (const auto &link : this->links)
-    if (link.from == id)
+  {
+    if (link.from != id) continue;
+
+    auto to_it = this->nodes.find(link.to);
+    if (to_it == this->nodes.end()) continue;
+
+    if (link.port_to >= 0 && link.port_to < to_it->second->get_nports() &&
+        to_it->second->get_ports()[link.port_to]->get_port_type() ==
+            PortType::IN)
     {
-      auto node_it = this->nodes.find(link.to);
-      if (node_it != this->nodes.end())
-      {
-        node_it->second->set_input_data(nullptr, link.port_to);
-      }
+      to_it->second->set_input_data(nullptr, link.port_to);
     }
+  }
 
   // Remove links associated with the node
   this->links.erase(
@@ -531,8 +624,9 @@ void Graph::remove_node(const std::string &id)
                      { return link.from == id || link.to == id; }),
       this->links.end());
 
-  // Remove the node from the graph
-  this->nodes.erase(id);
+  // Clear parent back-pointer before removing from the graph
+  node_it->second->set_p_graph(nullptr);
+  this->nodes.erase(node_it);
 }
 
 std::vector<std::string> Graph::topological_sort(
@@ -625,6 +719,8 @@ void Graph::update(const std::vector<std::string> &node_ids)
 
   std::vector<std::string> sorted_id = this->get_nodes_to_update(node_ids);
 
+  if (sorted_id.empty()) return;
+
   for (const auto &nid : sorted_id)
   {
     if (this->cancel_update_callback && this->cancel_update_callback(nid))
@@ -658,10 +754,20 @@ void Graph::remove_orphan_links()
                   auto *to_node = this->get_node(link.to);
                   if (!from_node || !to_node) return true;
 
-                  return link.port_from < 0 ||
-                         link.port_from >= from_node->get_nports() ||
-                         link.port_to < 0 ||
-                         link.port_to >= to_node->get_nports();
+                  if (link.port_from < 0 ||
+                      link.port_from >= from_node->get_nports() ||
+                      link.port_to < 0 ||
+                      link.port_to >= to_node->get_nports())
+                    return true;
+
+                  const auto &from_port = from_node->get_ports()[link.port_from];
+                  const auto &to_port = to_node->get_ports()[link.port_to];
+
+                  if (from_port->get_port_type() != PortType::OUT ||
+                      to_port->get_port_type() != PortType::IN)
+                    return true;
+
+                  return from_port->get_data_type() != to_port->get_data_type();
                 });
 }
 
@@ -670,8 +776,21 @@ void Graph::execute_parallel(const std::vector<std::string> &dirty_node_ids,
 {
   if (dirty_node_ids.empty()) return;
 
+  // Deduplicate input IDs so callers passing duplicates do not trigger a false
+  // cycle error below.
+  std::vector<std::string>        unique_ids;
+  std::unordered_set<std::string> dirty_set;
+  unique_ids.reserve(dirty_node_ids.size());
+  dirty_set.reserve(dirty_node_ids.size());
+
   for (const auto &nid : dirty_node_ids)
-    if (auto *p_node = this->get_node(nid)) p_node->is_dirty = true;
+  {
+    if (dirty_set.insert(nid).second)
+    {
+      unique_ids.push_back(nid);
+      if (auto *p_node = this->get_node(nid)) p_node->is_dirty = true;
+    }
+  }
 
   // --- Asynchronous DAG update algorithm:
 
@@ -690,30 +809,26 @@ void Graph::execute_parallel(const std::vector<std::string> &dirty_node_ids,
   // This uses the same topological sort size check as has_cycle(), but
   // restricts the cycle detection to the subset of dirty nodes scheduled for
   // this update.
-  std::vector<std::string> sorted_id = this->topological_sort(dirty_node_ids);
+  std::vector<std::string> sorted_id = this->topological_sort(unique_ids);
 
-  if (sorted_id.size() != dirty_node_ids.size())
+  if (sorted_id.size() != unique_ids.size())
     throw std::runtime_error(
         "Graph::execute_parallel: cycle detected in nodes to update.");
 
-  // Build in-degree counts and downstream adjacency restricted to
-  // dirty_node_ids
-  std::unordered_set<std::string> dirty_set(dirty_node_ids.begin(),
-                                            dirty_node_ids.end());
-
+  // Build in-degree counts and downstream adjacency restricted to unique_ids
   const auto connectivity_up = this->get_connectivity_upstream();
   const auto connectivity_dw = this->get_connectivity_downstream();
 
   std::unordered_map<std::string, std::shared_ptr<std::atomic<int>>> in_degree;
   std::unordered_map<std::string, std::vector<std::string>>          dirty_dw;
 
-  for (const auto &nid : dirty_node_ids)
+  for (const auto &nid : unique_ids)
   {
     in_degree[nid] = std::make_shared<std::atomic<int>>(0);
     dirty_dw[nid] = {};
   }
 
-  for (const auto &nid : dirty_node_ids)
+  for (const auto &nid : unique_ids)
   {
     if (connectivity_up.contains(nid))
     {
@@ -740,7 +855,7 @@ void Graph::execute_parallel(const std::vector<std::string> &dirty_node_ids,
   std::condition_variable sync_cv;
 
   std::atomic<bool>  cancelled(false);
-  std::atomic<int>   remaining_nodes(static_cast<int>(dirty_node_ids.size()));
+  std::atomic<int>   remaining_nodes(static_cast<int>(unique_ids.size()));
   std::exception_ptr captured_error = nullptr;
   std::mutex         error_mutex;
 
@@ -852,7 +967,7 @@ void Graph::execute_parallel(const std::vector<std::string> &dirty_node_ids,
   // to avoid race conditions with concurrently completing worker threads.
   std::vector<std::string> initial_nodes;
 
-  for (const auto &nid : dirty_node_ids)
+  for (const auto &nid : unique_ids)
   {
     if (in_degree[nid]->load() == 0)
     {
@@ -923,11 +1038,10 @@ std::future<void> Graph::update_async(const std::vector<std::string> &node_ids,
                                      node_id);
         }
 
-        std::vector<std::string> dirty_node_ids = this->get_nodes_to_update(
-            node_ids);
-
-        for (const auto &nid : dirty_node_ids)
-          this->get_node_ref_by_id(nid)->is_dirty = true;
+        std::vector<std::string> dirty_node_ids = this->plan_update_nodes(
+            node_ids,
+            /*all=*/false,
+            /*throw_on_cycle=*/true);
 
         this->execute_parallel(dirty_node_ids, num_threads);
       });

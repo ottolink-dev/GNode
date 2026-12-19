@@ -132,6 +132,9 @@ bool Node::remove_port(int port_index)
   if (port_index < 0 || port_index >= static_cast<int>(this->ports.size()))
     return false;
 
+  if (this->p_graph)
+    this->p_graph->on_node_port_removed(this->id, port_index);
+
   this->ports.erase(this->ports.begin() + port_index);
   return true;
 }

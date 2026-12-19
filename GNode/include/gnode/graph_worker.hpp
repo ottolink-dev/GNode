@@ -42,12 +42,13 @@ public:
    * @brief Queues the specified nodes and their downstream dependencies, or the
    * whole graph if p_node_ids is null. Cancels any update of that graph in
    * progress: it will resume with what was left plus the newly requested nodes.
-   * Never blocks.
-   * @param graph The graph to update.
+   * Never blocks. The graph must be owned by a std::shared_ptr.
+   * @param graph The graph to update (must be managed by std::shared_ptr).
    * @param p_node_ids Optional subset of dirty node IDs. If null, the entire
    * graph is scheduled.
    * @return true if the job was queued/accepted, false if background updates
    * are disabled and the caller should update synchronously.
+   * @throws std::invalid_argument if graph is not managed by std::shared_ptr.
    */
   bool request(Graph                          &graph,
                const std::vector<std::string> *p_node_ids = nullptr);
@@ -129,8 +130,10 @@ private:
   bool                      check_cancel(int pass, const std::string &node_id);
   void                      end_pass();
   std::deque<Job>::iterator find_job(const Graph &graph);
+  void                      notify_held_state(bool should_be_held);
   void                      schedule_start_next();
   void                      start_next();
+  void                      stop_internal(bool reschedule);
 
   // Caller thread state
   std::deque<Job>          jobs;
@@ -141,6 +144,7 @@ private:
   std::thread              thread;
   bool                     start_next_pending = false;
   bool                     held = false;
+  bool                     held_notified = false;
 
   // Shared coordination state
   // serializes access to worker state across caller and callback threads

@@ -351,6 +351,12 @@ public:
   virtual void post_update() {}
 
   /**
+   * @brief Notify the graph that a port index was removed from one of its nodes
+   * so incident links can be removed or shifted cleanly.
+   */
+  void on_node_port_removed(const std::string &node_id, int port_index);
+
+  /**
    * @brief Print the current graph structure.
    */
   void print();
@@ -477,6 +483,14 @@ public:
                                          size_t             num_threads = 0);
 
 protected:
+  /**
+   * @brief Compute the ordered execution plan for a full or selective update.
+   */
+  std::vector<std::string> plan_update_nodes(
+      const std::vector<std::string> &node_ids,
+      bool                            all,
+      bool                            throw_on_cycle) const;
+
   /**
    * @brief Execute a set of dirty nodes concurrently using task-based
    * dependency counting.

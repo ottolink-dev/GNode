@@ -5,6 +5,7 @@
 #include "gnode/subgraph.hpp"
 #include "gnode/logger.hpp"
 
+#include <algorithm>
 #include <unordered_set>
 
 namespace gnode
@@ -56,40 +57,96 @@ void SubGraphNode::auto_bind_ports()
   std::unordered_set<std::string> active_inputs;
   std::unordered_set<std::string> active_outputs;
 
+  auto find_input_binding = [this](const std::string &slot_name)
+  {
+    return std::ranges::find_if(this->inputs,
+                                [&slot_name](const InputBinding &b)
+                                { return b.name == slot_name; });
+  };
+
+  auto find_output_binding = [this](const std::string &slot_name)
+  {
+    return std::ranges::find_if(this->outputs,
+                                [&slot_name](const OutputBinding &b)
+                                { return b.name == slot_name; });
+  };
+
   for (const auto &[_, node_ptr] : this->subgraph->get_nodes())
   {
     auto input_node = std::dynamic_pointer_cast<ISubGraphInputNode>(node_ptr);
-    if (input_node)
+    if (input_node && node_ptr->get_nports() > 0)
     {
-      std::string slot_name = input_node->get_slot_name();
-      auto       *as_node = dynamic_cast<Node *>(input_node.get());
-      if (as_node && as_node->get_nports() > 0)
-      {
-        active_inputs.insert(slot_name);
+      const std::string slot_name = input_node->get_slot_name();
 
-        if (!this->has_port(slot_name))
+      if (active_inputs.contains(slot_name) ||
+          active_outputs.contains(slot_name))
+        throw std::runtime_error(
+            "SubGraphNode::auto_bind_ports: duplicate slot name: " + slot_name);
+
+      active_inputs.insert(slot_name);
+
+      const std::string expected_type = node_ptr->get_data_type(0);
+      const int         existing_idx = this->get_port_index(slot_name);
+
+      if (existing_idx >= 0)
+      {
+        const bool same_signature =
+            this->get_ports()[existing_idx]->get_port_type() == PortType::IN &&
+            this->get_data_type(existing_idx) == expected_type;
+
+        if (!same_signature)
         {
+          this->remove_port(existing_idx);
           input_node->register_on_parent(this, slot_name);
-          this->inputs.push_back({slot_name, input_node});
         }
       }
+      else
+      {
+        input_node->register_on_parent(this, slot_name);
+      }
+
+      if (auto it = find_input_binding(slot_name); it != this->inputs.end())
+        it->node = input_node;
+      else
+        this->inputs.push_back({slot_name, input_node});
     }
 
     auto output_node = std::dynamic_pointer_cast<ISubGraphOutputNode>(node_ptr);
-    if (output_node)
+    if (output_node && node_ptr->get_nports() > 0)
     {
-      std::string slot_name = output_node->get_slot_name();
-      auto       *as_node = dynamic_cast<Node *>(output_node.get());
-      if (as_node && as_node->get_nports() > 0)
-      {
-        active_outputs.insert(slot_name);
+      const std::string slot_name = output_node->get_slot_name();
 
-        if (!this->has_port(slot_name))
+      if (active_inputs.contains(slot_name) ||
+          active_outputs.contains(slot_name))
+        throw std::runtime_error(
+            "SubGraphNode::auto_bind_ports: duplicate slot name: " + slot_name);
+
+      active_outputs.insert(slot_name);
+
+      const std::string expected_type = node_ptr->get_data_type(0);
+      const int         existing_idx = this->get_port_index(slot_name);
+
+      if (existing_idx >= 0)
+      {
+        const bool same_signature =
+            this->get_ports()[existing_idx]->get_port_type() == PortType::OUT &&
+            this->get_data_type(existing_idx) == expected_type;
+
+        if (!same_signature)
         {
+          this->remove_port(existing_idx);
           output_node->register_on_parent(this, slot_name);
-          this->outputs.push_back({slot_name, output_node});
         }
       }
+      else
+      {
+        output_node->register_on_parent(this, slot_name);
+      }
+
+      if (auto it = find_output_binding(slot_name); it != this->outputs.end())
+        it->node = output_node;
+      else
+        this->outputs.push_back({slot_name, output_node});
     }
   }
 
@@ -114,6 +171,16 @@ void SubGraphNode::auto_bind_ports()
                   }
                   return false;
                 });
+
+  // Remove ports left behind by a previous set_subgraph() that are absent from
+  // the new child graph.
+  for (const auto &port_name : this->stale_bound_ports)
+  {
+    if (!active_inputs.contains(port_name) &&
+        !active_outputs.contains(port_name))
+      this->remove_port(port_name);
+  }
+  this->stale_bound_ports.clear();
 
   // 3. Reconcile snapshotted links with updated ports
   if (parent_graph)
@@ -191,6 +258,12 @@ void SubGraphNode::on_async_compute_cancelled()
 
 void SubGraphNode::set_subgraph(std::shared_ptr<Graph> new_subgraph)
 {
+  for (const auto &binding : this->inputs)
+    this->stale_bound_ports.push_back(binding.name);
+
+  for (const auto &binding : this->outputs)
+    this->stale_bound_ports.push_back(binding.name);
+
   this->inputs.clear();
   this->outputs.clear();
   this->subgraph = new_subgraph;
