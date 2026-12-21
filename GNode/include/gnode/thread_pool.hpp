@@ -16,6 +16,7 @@
 #include <memory>
 #include <mutex>
 #include <queue>
+#include <stdexcept>
 #include <thread>
 #include <vector>
 
@@ -33,8 +34,11 @@ public:
    * @brief Construct a ThreadPool with a given number of worker threads.
    * @param num_threads Number of worker threads to spawn. Defaults to
    * std::thread::hardware_concurrency().
+   * @param thread_init Optional callback executed once when each worker thread
+   * starts.
    */
-  explicit ThreadPool(size_t num_threads = 0);
+  explicit ThreadPool(size_t                num_threads = 0,
+                      std::function<void()> thread_init = {});
 
   /**
    * @brief Destructor stops worker threads and joins them.
@@ -64,7 +68,9 @@ public:
     using return_type = typename std::invoke_result<F, Args...>::type;
 
     auto task = std::make_shared<std::packaged_task<return_type()>>(
-        std::bind(std::forward<F>(f), std::forward<Args>(args)...));
+        [fn = std::forward<F>(f),
+         ... captured_args = std::forward<Args>(args)]() mutable
+        { return std::invoke(std::move(fn), std::move(captured_args)...); });
 
     std::future<return_type> res = task->get_future();
 
@@ -84,6 +90,8 @@ public:
    */
   void enqueue_detached(std::function<void()> task)
   {
+    if (!task) return;
+
     {
       std::unique_lock<std::mutex> lock(this->queue_mutex);
       if (this->stop) throw std::runtime_error("enqueue on stopped ThreadPool");
@@ -91,6 +99,25 @@ public:
     }
 
     this->cv.notify_one();
+  }
+
+  /**
+   * @brief Try to enqueue a fire-and-forget task without throwing if stopped.
+   * @return true if the task was accepted, false if the pool is stopped or the
+   * task is empty.
+   */
+  bool try_enqueue_detached(std::function<void()> task)
+  {
+    if (!task) return false;
+
+    {
+      std::unique_lock<std::mutex> lock(this->queue_mutex);
+      if (this->stop) return false;
+      this->tasks.emplace(std::move(task));
+    }
+
+    this->cv.notify_one();
+    return true;
   }
 
   /**

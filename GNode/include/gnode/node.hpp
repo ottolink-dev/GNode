@@ -3,7 +3,7 @@
  * this software. */
 
 /**
- * @file data.hpp
+ * @file node.hpp
  * @author Otto Link (otto.link.bv@gmail.com)
  * @brief This file defines the Node class used for managing input and output
  * ports and interacting with data in a graph-based system.
@@ -15,6 +15,7 @@
 #pragma once
 #include <memory>
 #include <stdexcept>
+#include <typeindex>
 #include <vector>
 
 #include "gnode/data.hpp"
@@ -101,6 +102,10 @@ public:
                 const std::string &port_label,
                 Args &&...args)
   {
+    if (this->has_port(port_label))
+      throw std::invalid_argument("Node::add_port: duplicate port label: " +
+                                  port_label);
+
     if (port_type == PortType::IN)
       this->ports.push_back(std::make_shared<gnode::Input<T>>(port_label));
     else
@@ -349,7 +354,8 @@ public:
   {
     int index = this->get_port_index(port_label);
     if (index == -1) return false;
-    return this->ports[index]->get_data_type() == typeid(T).name();
+    return std::type_index(this->ports[index]->get_type_info()) ==
+           std::type_index(typeid(T));
   }
 
   /**

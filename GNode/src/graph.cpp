@@ -6,7 +6,9 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <queue>
+#include <typeindex>
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsign-compare"
@@ -26,29 +28,118 @@
 namespace gnode
 {
 
-void helper_mark_dirty(
-    const std::string                                     &node_id,
-    std::vector<std::string>                              &visited,
+namespace
+{
+thread_local const std::function<bool()> *g_active_is_cancelled = nullptr;
+
+class ScopedCancelPredicate
+{
+public:
+  explicit ScopedCancelPredicate(const std::function<bool()> *p_predicate)
+      : previous(g_active_is_cancelled)
+  {
+    if (p_predicate && *p_predicate) g_active_is_cancelled = p_predicate;
+  }
+
+  ~ScopedCancelPredicate() { g_active_is_cancelled = this->previous; }
+
+  ScopedCancelPredicate(const ScopedCancelPredicate &) = delete;
+  ScopedCancelPredicate &operator=(const ScopedCancelPredicate &) = delete;
+
+private:
+  const std::function<bool()> *previous;
+};
+
+bool is_execution_cancelled(
+    const std::function<bool()> *p_local_predicate = nullptr)
+{
+  if (p_local_predicate && *p_local_predicate && (*p_local_predicate)())
+    return true;
+
+  return g_active_is_cancelled && *g_active_is_cancelled &&
+         (*g_active_is_cancelled)();
+}
+
+void collect_downstream_iterative(
+    const std::vector<std::string>                        &roots,
+    std::vector<std::string>                              &out_visited,
     const std::map<std::string, std::vector<std::string>> &connectivity_dw)
 {
-  if (contains(visited, node_id)) return;
+  std::unordered_set<std::string> seen;
+  std::vector<std::string>        stack = roots;
 
-  visited.push_back(node_id);
-  for (const auto &dw_id : connectivity_dw.at(node_id))
-    helper_mark_dirty(dw_id, visited, connectivity_dw);
+  while (!stack.empty())
+  {
+    std::string node_id = std::move(stack.back());
+    stack.pop_back();
+
+    if (!seen.insert(node_id).second) continue;
+
+    out_visited.push_back(node_id);
+
+    auto it = connectivity_dw.find(node_id);
+    if (it == connectivity_dw.end()) continue;
+
+    for (const auto &dw_id : it->second)
+    {
+      if (!seen.contains(dw_id)) stack.push_back(dw_id);
+    }
+  }
 }
+
+std::string escape_label(const std::string &label)
+{
+  std::string escaped;
+  escaped.reserve(label.size());
+
+  for (const char ch : label)
+  {
+    if (ch == '"' || ch == '\\') escaped.push_back('\\');
+    escaped.push_back(ch);
+  }
+
+  return escaped;
+}
+
+std::string escape_mermaid_label(const std::string &label)
+{
+  std::string escaped;
+  escaped.reserve(label.size());
+
+  for (const char ch : label)
+  {
+    if (ch == '"')
+      escaped += "&quot;";
+    else if (ch == '[' || ch == ']' || ch == '(' || ch == ')')
+      escaped.push_back(' ');
+    else
+      escaped.push_back(ch);
+  }
+
+  return escaped;
+}
+} // namespace
 
 std::string Graph::add_node(const std::shared_ptr<Node> &p_node,
                             const std::string           &id)
 {
+  if (!p_node)
+    throw std::invalid_argument("Graph::add_node: node pointer cannot be null");
+
   std::string node_id = id;
 
-  // Use node pointer as ID if none is provided
-  if (node_id.empty()) node_id = std::to_string(id_count++);
-
-  // Check if the ID is available
-  if (!this->is_node_id_available(node_id))
+  // Generate the next unused numeric ID if none is provided
+  if (node_id.empty())
+  {
+    do
+    {
+      node_id = std::to_string(this->id_count++);
+    } while (!this->is_node_id_available(node_id));
+  }
+  else if (!this->is_node_id_available(node_id))
+  {
     throw std::runtime_error("Node ID already used: " + node_id);
+  }
 
   // Add the node to the map and store the ID within the node (in case of)
   this->nodes[node_id] = p_node;
@@ -62,6 +153,9 @@ std::string Graph::add_node(const std::shared_ptr<Node> &p_node,
 
 void Graph::clear()
 {
+  for (auto &[_, p_node] : this->nodes)
+    if (p_node) p_node->set_p_graph(nullptr);
+
   this->nodes.clear();
   this->links.clear();
   this->id_count = 0;
@@ -152,14 +246,16 @@ void Graph::export_to_graphviz(const std::string &fname,
 
   // Output nodes with their labels
   for (const auto &[id, p_node] : this->nodes)
-    file << id << " [label=\"" << p_node->get_label() << "\"];\n";
+    file << "\"" << escape_label(id) << "\" [label=\""
+         << escape_label(p_node->get_label()) << "\"];\n";
 
   // Output edges
   const auto connectivity = this->get_connectivity_downstream();
 
   for (const auto &[from_id, to_ids] : connectivity)
     for (const auto &to_id : to_ids)
-      file << from_id << " -> " << to_id << ";\n";
+      file << "\"" << escape_label(from_id) << "\" -> \"" << escape_label(to_id)
+           << "\";\n";
 
   file << "}\n";
 }
@@ -167,8 +263,9 @@ void Graph::export_to_graphviz(const std::string &fname,
 void Graph::export_to_mermaid(const std::string &fname,
                               const std::string &graph_label)
 {
-  std::fstream f;
-  f.open(fname, std::ios::out);
+  std::ofstream f(fname);
+
+  if (!f.is_open()) throw std::runtime_error("Failed to open file: " + fname);
 
   f << "---" << std::endl;
   f << "title: " << graph_label << std::endl;
@@ -177,7 +274,8 @@ void Graph::export_to_mermaid(const std::string &fname,
 
   // nodes
   for (const auto &[id, p_node] : this->nodes)
-    f << "    " << id << "([" << p_node->get_label() << "])\n";
+    f << "    " << id << "([\"" << escape_mermaid_label(p_node->get_label())
+      << "\"])\n";
 
   // Output edges
   const auto connectivity = this->get_connectivity_downstream();
@@ -185,8 +283,6 @@ void Graph::export_to_mermaid(const std::string &fname,
   for (const auto &[from_id, to_ids] : connectivity)
     for (const auto &to_id : to_ids)
       f << from_id << " --> " << to_id << ";\n";
-
-  f.close();
 }
 
 std::map<std::string, std::vector<std::string>> Graph::
@@ -268,26 +364,41 @@ std::vector<LinkView> Graph::get_link_views(const std::string &node_id) const
   return link_views;
 }
 
-std::vector<std::string> Graph::get_nodes_to_update(
-    const std::vector<std::string> &node_ids)
+std::vector<std::string> Graph::plan_update_nodes(
+    const std::vector<std::string> &node_ids,
+    bool                            all,
+    bool                            throw_on_cycle) const
 {
-  // --- validate input nodes
+  if (all)
+  {
+    std::vector<std::string> sorted = this->topological_sort(node_ids);
+
+    if (throw_on_cycle && sorted.size() != node_ids.size())
+      throw std::runtime_error(
+          "Graph::plan_update_nodes: cycle detected in nodes to update.");
+
+    return sorted;
+  }
 
   for (const auto &node_id : node_ids)
   {
-    if (this->is_node_id_available(node_id))
+    if (!this->nodes.contains(node_id))
       throw std::runtime_error("Graph::get_nodes_to_update: unknown node id: " +
                                node_id);
   }
 
-  // --- check upstream dependencies
+  std::unordered_set<std::string> requested_ids(node_ids.begin(),
+                                                node_ids.end());
 
-  auto connectivity_up = this->get_connectivity_upstream();
+  const auto connectivity_up = this->get_connectivity_upstream();
 
   for (const auto &node_id : node_ids)
   {
-    for (const auto &id_up : connectivity_up[node_id])
+    for (const auto &id_up : connectivity_up.at(node_id))
     {
+      // Skip upstreams that are part of this same update batch.
+      if (requested_ids.contains(id_up)) continue;
+
       Node *p_node = this->get_node(id_up);
 
       if (p_node && p_node->is_dirty)
@@ -298,29 +409,30 @@ std::vector<std::string> Graph::get_nodes_to_update(
     }
   }
 
-  // --- collect downstream dirty nodes
+  std::vector<std::string> dirty_node_ids;
+  const auto connectivity_dw = this->get_connectivity_downstream();
 
-  std::vector<std::string> dirty_node_ids = {};
+  collect_downstream_iterative(node_ids, dirty_node_ids, connectivity_dw);
 
-  auto connectivity_dw = this->get_connectivity_downstream();
+  std::vector<std::string> sorted = this->topological_sort(dirty_node_ids);
 
-  for (const auto &node_id : node_ids)
-    helper_mark_dirty(node_id, dirty_node_ids, connectivity_dw);
+  if (throw_on_cycle && sorted.size() != dirty_node_ids.size())
+    throw std::runtime_error(
+        "Graph::plan_update_nodes: cycle detected in nodes to update.");
 
-  // --- remove duplicates
-
-  std::sort(dirty_node_ids.begin(), dirty_node_ids.end());
-
-  dirty_node_ids.erase(
-      std::unique(dirty_node_ids.begin(), dirty_node_ids.end()),
-      dirty_node_ids.end());
-
-  // --- topological ordering
-
-  return topological_sort(dirty_node_ids);
+  return sorted;
 }
 
-std::vector<std::string> Graph::get_nodes_to_update(const std::string &node_id)
+std::vector<std::string> Graph::get_nodes_to_update(
+    const std::vector<std::string> &node_ids) const
+{
+  return this->plan_update_nodes(node_ids,
+                                 /*all=*/false,
+                                 /*throw_on_cycle=*/false);
+}
+
+std::vector<std::string> Graph::get_nodes_to_update(
+    const std::string &node_id) const
 {
   return this->get_nodes_to_update(std::vector<std::string>{node_id});
 }
@@ -337,7 +449,7 @@ bool Graph::has_cycle() const
   return sorted.size() != all_nodes.size();
 }
 
-bool Graph::is_node_id_available(const std::string &node_id)
+bool Graph::is_node_id_available(const std::string &node_id) const
 {
   return !this->nodes.contains(node_id);
 }
@@ -347,20 +459,36 @@ bool Graph::is_reachable(const std::string              &start,
                          std::unordered_set<std::string> visited) const
 {
   if (start == target) return true;
-  if (visited.count(start)) return false;
-  visited.insert(start);
+  if (visited.contains(start)) return false;
+
+  std::unordered_map<std::string, std::vector<std::string>> adjacency;
+  adjacency.reserve(this->nodes.size());
 
   for (const auto &link : this->links)
+    adjacency[link.from].push_back(link.to);
+
+  std::vector<std::string> stack;
+  stack.push_back(start);
+  visited.insert(start);
+
+  while (!stack.empty())
   {
-    if (link.from == start)
+    std::string current = std::move(stack.back());
+    stack.pop_back();
+
+    auto it = adjacency.find(current);
+    if (it == adjacency.end()) continue;
+
+    for (const auto &next : it->second)
     {
-      if (is_reachable(link.to, target, visited)) return true;
+      if (next == target) return true;
+      if (visited.insert(next).second) stack.push_back(next);
     }
   }
+
   return false;
 }
 
-// connect two nodes, note that data types are not verified
 bool Graph::new_link(const std::string &from,
                      int                port_from,
                      const std::string &to,
@@ -368,12 +496,14 @@ bool Graph::new_link(const std::string &from,
 {
   Link new_link(from, port_from, to, port_to);
 
-  // Check if the link already exists
-  if (std::find(this->links.begin(), this->links.end(), new_link) !=
-      this->links.end())
-    return false;
+  // Locate any exact duplicate or existing binding on (to, port_to) in one pass
+  auto existing_input_it = this->links.end();
+  for (auto it = this->links.begin(); it != this->links.end(); ++it)
+  {
+    if (*it == new_link) return false;
+    if (it->to == to && it->port_to == port_to) existing_input_it = it;
+  }
 
-  // Get the output data from the source node
   auto from_node_it = this->nodes.find(from);
   if (from_node_it == this->nodes.end())
     throw std::runtime_error("Source node not found: " + from);
@@ -382,14 +512,33 @@ bool Graph::new_link(const std::string &from,
   if (to_node_it == this->nodes.end())
     throw std::runtime_error("Destination node not found: " + to);
 
-  std::shared_ptr<BaseData> from_data = from_node_it->second->get_output_data(
-      port_from);
+  auto *p_from_node = from_node_it->second.get();
+  auto *p_to_node = to_node_it->second.get();
 
-  // Set the input data on the destination node
-  to_node_it->second->set_input_data(from_data, port_to);
+  std::shared_ptr<BaseData> from_data = p_from_node->get_output_data(port_from);
 
-  // Add the new link to the list of links
-  this->links.push_back(new_link);
+  // Validate destination port index and direction before type check
+  if (port_to < 0 || port_to >= p_to_node->get_nports())
+    throw std::out_of_range("Invalid input port index");
+
+  if (p_to_node->get_ports()[port_to]->get_port_type() != PortType::IN)
+    throw std::invalid_argument("Invalid port type, should be an input");
+
+  // Reject incompatible port types instead of storing a null weak_ptr and a
+  // dangling Link entry.
+  if (std::type_index(p_from_node->get_ports()[port_from]->get_type_info()) !=
+      std::type_index(p_to_node->get_ports()[port_to]->get_type_info()))
+    return false;
+
+  // Bind the input data on the destination node
+  p_to_node->set_input_data(from_data, port_to);
+
+  // Replace any previous link targeting the same destination input port so
+  // topology stays consistent with the active data binding.
+  if (existing_input_it != this->links.end())
+    *existing_input_it = std::move(new_link);
+  else
+    this->links.push_back(std::move(new_link));
 
   return true;
 }
@@ -424,7 +573,7 @@ bool Graph::new_link(const std::string &from,
                         to_node_it->second->get_port_index(port_label_to));
 }
 
-void Graph::print()
+void Graph::print() const
 {
   std::cout << "Graph layout\n";
 
@@ -453,10 +602,48 @@ void Graph::print()
 
   for (const auto &link : this->links)
   {
-    LinkView view(link, *this->nodes.at(link.from), *this->nodes.at(link.to));
+    auto *p_from = this->get_node(link.from);
+    auto *p_to = this->get_node(link.to);
+
+    if (!p_from || !p_to) continue;
+
+    LinkView view(link, *p_from, *p_to);
     view.print(/* indent */ 2);
   }
   std::cout << "\n";
+}
+
+void Graph::on_node_port_removed(const std::string &node_id, int port_index)
+{
+  for (auto it = this->links.begin(); it != this->links.end();)
+  {
+    const bool matches_from = (it->from == node_id &&
+                               it->port_from == port_index);
+    const bool matches_to = (it->to == node_id && it->port_to == port_index);
+
+    if (matches_from || matches_to)
+    {
+      if (matches_from)
+      {
+        if (auto *p_to = this->get_node(it->to))
+        {
+          if (it->port_to >= 0 && it->port_to < p_to->get_nports() &&
+              p_to->get_ports()[it->port_to]->get_port_type() == PortType::IN)
+          {
+            p_to->set_input_data(nullptr, it->port_to);
+          }
+        }
+      }
+
+      it = this->links.erase(it);
+      continue;
+    }
+
+    if (it->from == node_id && it->port_from > port_index) --it->port_from;
+    if (it->to == node_id && it->port_to > port_index) --it->port_to;
+
+    ++it;
+  }
 }
 
 bool Graph::remove_link(const std::string &from,
@@ -475,8 +662,12 @@ bool Graph::remove_link(const std::string &from,
   if (to_node_it == this->nodes.end())
     throw std::runtime_error("Destination node not found: " + to);
 
-  // Disconnect nodes by setting the input data to null
-  to_node_it->second->set_input_data(nullptr, port_to);
+  // Disconnect nodes by setting the input data to null if port is still valid
+  if (port_to >= 0 && port_to < to_node_it->second->get_nports() &&
+      to_node_it->second->get_ports()[port_to]->get_port_type() == PortType::IN)
+  {
+    to_node_it->second->set_input_data(nullptr, port_to);
+  }
 
   // Remove the link from the list of links
   this->links.erase(link_it);
@@ -503,19 +694,25 @@ bool Graph::remove_link(const std::string &from,
 
 void Graph::remove_node(const std::string &id)
 {
-  if (this->is_node_id_available(id))
+  auto node_it = this->nodes.find(id);
+  if (node_it == this->nodes.end())
     throw std::runtime_error("Unknown node ID: " + id);
 
-  // Disconnect node by clearing input data on connected nodes
+  // Disconnect node by clearing input data on connected downstream nodes
   for (const auto &link : this->links)
-    if (link.from == id)
+  {
+    if (link.from != id) continue;
+
+    auto to_it = this->nodes.find(link.to);
+    if (to_it == this->nodes.end()) continue;
+
+    if (link.port_to >= 0 && link.port_to < to_it->second->get_nports() &&
+        to_it->second->get_ports()[link.port_to]->get_port_type() ==
+            PortType::IN)
     {
-      auto node_it = this->nodes.find(link.to);
-      if (node_it != this->nodes.end())
-      {
-        node_it->second->set_input_data(nullptr, link.port_to);
-      }
+      to_it->second->set_input_data(nullptr, link.port_to);
     }
+  }
 
   // Remove links associated with the node
   this->links.erase(
@@ -525,8 +722,9 @@ void Graph::remove_node(const std::string &id)
                      { return link.from == id || link.to == id; }),
       this->links.end());
 
-  // Remove the node from the graph
-  this->nodes.erase(id);
+  // Clear parent back-pointer before removing from the graph
+  node_it->second->set_p_graph(nullptr);
+  this->nodes.erase(node_it);
 }
 
 std::vector<std::string> Graph::topological_sort(
@@ -541,10 +739,10 @@ std::vector<std::string> Graph::topological_sort(
   const auto connectivity_up = this->get_connectivity_upstream();
   const auto connectivity_dw = this->get_connectivity_downstream();
 
-  // count number of inputs that are also dirty
+  // count number of inputs that are also in the dirty set (O(1) lookup)
   for (const auto &node_id : dirty_node_ids)
     for (const auto &up_id : connectivity_up.at(node_id))
-      if (contains(dirty_node_ids, up_id)) in_degree[node_id]++;
+      if (in_degree.contains(up_id)) in_degree[node_id]++;
 
   // collect nodes with no dirty dependencies
   std::queue<std::string> ready;
@@ -578,9 +776,9 @@ void Graph::update()
   // set all nodes to a "dirty" state
   std::vector<std::string> dirty_node_ids = {};
 
-  for (const auto &[nid, _] : this->nodes)
+  for (const auto &[nid, p_node] : this->nodes)
   {
-    this->get_node_ref_by_id(nid)->is_dirty = true;
+    p_node->is_dirty = true;
     dirty_node_ids.push_back(nid);
   }
 
@@ -593,15 +791,17 @@ void Graph::update()
 
   for (const auto &nid : sorted_id)
   {
+    if (is_execution_cancelled()) return;
     if (this->cancel_update_callback && this->cancel_update_callback(nid))
       return;
 
+    Node *p_node = this->get_node(nid);
+    if (!p_node) continue;
+
     this->graph_progress_event.notify(nid, sorted_id, true);
 
-    Logger::log()->trace("Updating node: {}({})",
-                         this->get_node_ref_by_id(nid)->get_label(),
-                         nid);
-    this->get_node_ref_by_id(nid)->update();
+    Logger::log()->trace("Updating node: {}({})", p_node->get_label(), nid);
+    p_node->update();
 
     this->graph_progress_event.notify(nid, sorted_id, false);
   }
@@ -619,18 +819,24 @@ void Graph::update(const std::vector<std::string> &node_ids)
 
   std::vector<std::string> sorted_id = this->get_nodes_to_update(node_ids);
 
+  if (sorted_id.empty()) return;
+
   for (const auto &nid : sorted_id)
   {
+    if (is_execution_cancelled()) return;
     if (this->cancel_update_callback && this->cancel_update_callback(nid))
       return;
+
+    Node *p_node = this->get_node(nid);
+    if (!p_node) continue;
 
     this->graph_progress_event.notify(nid, sorted_id, true);
 
     Logger::log()->trace("Graph::update: updating node: {}({})",
-                         this->get_node_ref_by_id(nid)->get_label(),
+                         p_node->get_label(),
                          nid);
-    this->get_node_ref_by_id(nid)->is_dirty = true;
-    this->get_node_ref_by_id(nid)->update();
+    p_node->is_dirty = true;
+    p_node->update();
 
     this->graph_progress_event.notify(nid, sorted_id, false);
   }
@@ -645,168 +851,288 @@ void Graph::update(const std::string &node_id)
 
 void Graph::remove_orphan_links()
 {
-  std::erase_if(this->links,
-                [this](const Link &link)
-                {
-                  auto *from_node = this->get_node(link.from);
-                  auto *to_node = this->get_node(link.to);
-                  if (!from_node || !to_node) return true;
+  std::erase_if(
+      this->links,
+      [this](const Link &link)
+      {
+        auto *from_node = this->get_node(link.from);
+        auto *to_node = this->get_node(link.to);
+        if (!from_node || !to_node) return true;
 
-                  return link.port_from < 0 ||
-                         link.port_from >= from_node->get_nports() ||
-                         link.port_to < 0 ||
-                         link.port_to >= to_node->get_nports();
-                });
+        if (link.port_from < 0 || link.port_from >= from_node->get_nports() ||
+            link.port_to < 0 || link.port_to >= to_node->get_nports())
+          return true;
+
+        const auto &from_port = from_node->get_ports()[link.port_from];
+        const auto &to_port = to_node->get_ports()[link.port_to];
+
+        if (from_port->get_port_type() != PortType::OUT ||
+            to_port->get_port_type() != PortType::IN)
+          return true;
+
+        return std::type_index(from_port->get_type_info()) !=
+               std::type_index(to_port->get_type_info());
+      });
 }
 
 void Graph::execute_parallel(const std::vector<std::string> &dirty_node_ids,
                              size_t                          num_threads)
 {
+  ExecuteOptions options;
+  options.num_threads = num_threads;
+  this->execute_parallel(dirty_node_ids, options);
+}
+
+void Graph::execute_parallel(const std::vector<std::string> &dirty_node_ids,
+                             const ExecuteOptions           &options)
+{
   if (dirty_node_ids.empty()) return;
 
+  // Deduplicate input IDs and map them to dense indices 0..node_count-1.
+  std::vector<std::string>                unique_ids;
+  std::vector<Node *>                     node_ptrs;
+  std::unordered_map<std::string, size_t> index_of;
+  unique_ids.reserve(dirty_node_ids.size());
+  node_ptrs.reserve(dirty_node_ids.size());
+  index_of.reserve(dirty_node_ids.size());
+
   for (const auto &nid : dirty_node_ids)
-    if (auto *p_node = this->get_node(nid)) p_node->is_dirty = true;
+  {
+    if (index_of.contains(nid)) continue;
 
-  // --- Asynchronous DAG update algorithm:
+    Node *p_node = this->get_node(nid);
+    if (!p_node)
+      throw std::runtime_error("Graph::execute_parallel: unknown node id: " +
+                               nid);
 
-  // 1. Compute in-degree counts (number of dirty upstream dependencies) for all
-  //    dirty nodes in the scheduled update set.
-  // 2. Nodes with in-degree 0 (no dirty prerequisites) are enqueued to the
-  //    thread pool immediately, executing independent branches in parallel.
-  // 3. When a node completes its compute() step, it atomically decrements the
-  //    in-degree of each of its direct downstream nodes.
-  // 4. When a downstream node's in-degree drops to 0 (all incoming branches
-  //    have finished and synchronized), it is scheduled on the thread pool.
-  // 5. If cancellation is triggered via cancel_update_callback, remaining
-  //    tasks are bypassed and waiting threads are unblocked immediately.
+    const size_t idx = unique_ids.size();
+    index_of.emplace(nid, idx);
+    unique_ids.push_back(nid);
+    node_ptrs.push_back(p_node);
+    p_node->is_dirty = true;
+  }
 
-  // Verify the subgraph to update is acyclic before parallel scheduling.
-  // This uses the same topological sort size check as has_cycle(), but
-  // restricts the cycle detection to the subset of dirty nodes scheduled for
-  // this update.
-  std::vector<std::string> sorted_id = this->topological_sort(dirty_node_ids);
+  const size_t node_count = unique_ids.size();
 
-  if (sorted_id.size() != dirty_node_ids.size())
+  // Build dense downstream adjacency and initial in-degrees in one pass over
+  // links.
+  std::vector<int>                 base_in_degree(node_count, 0);
+  std::vector<std::vector<size_t>> dirty_dw(node_count);
+
+  for (const auto &link : this->links)
+  {
+    auto from_it = index_of.find(link.from);
+    if (from_it == index_of.end()) continue;
+
+    auto to_it = index_of.find(link.to);
+    if (to_it == index_of.end()) continue;
+
+    dirty_dw[from_it->second].push_back(to_it->second);
+    ++base_in_degree[to_it->second];
+  }
+
+  // Run Kahn's algorithm on the dense representation to verify acyclicity and
+  // build sorted_id for progress events.
+  std::vector<int>         kahn_in_degree = base_in_degree;
+  std::queue<size_t>       ready;
+  std::vector<std::string> sorted_id;
+  sorted_id.reserve(node_count);
+
+  for (size_t i = 0; i < node_count; ++i)
+  {
+    if (kahn_in_degree[i] == 0) ready.push(i);
+  }
+
+  while (!ready.empty())
+  {
+    const size_t idx = ready.front();
+    ready.pop();
+    sorted_id.push_back(unique_ids[idx]);
+
+    for (const size_t dw_idx : dirty_dw[idx])
+    {
+      if (--kahn_in_degree[dw_idx] == 0) ready.push(dw_idx);
+    }
+  }
+
+  if (sorted_id.size() != node_count)
     throw std::runtime_error(
         "Graph::execute_parallel: cycle detected in nodes to update.");
 
-  // Build in-degree counts and downstream adjacency restricted to
-  // dirty_node_ids
-  std::unordered_set<std::string> dirty_set(dirty_node_ids.begin(),
-                                            dirty_node_ids.end());
+  auto in_degree = std::make_unique<std::atomic<int>[]>(node_count);
+  for (size_t i = 0; i < node_count; ++i)
+    in_degree[i].store(base_in_degree[i], std::memory_order_relaxed);
 
-  const auto connectivity_up = this->get_connectivity_upstream();
-  const auto connectivity_dw = this->get_connectivity_downstream();
+  // Pick explicit cancel callback from options or fall back to legacy member.
+  const auto cancel_cb = options.cancel_callback ? options.cancel_callback
+                                                 : this->cancel_update_callback;
 
-  std::unordered_map<std::string, std::shared_ptr<std::atomic<int>>> in_degree;
-  std::unordered_map<std::string, std::vector<std::string>>          dirty_dw;
-
-  for (const auto &nid : dirty_node_ids)
-  {
-    in_degree[nid] = std::make_shared<std::atomic<int>>(0);
-    dirty_dw[nid] = {};
-  }
-
-  for (const auto &nid : dirty_node_ids)
-  {
-    if (connectivity_up.contains(nid))
-    {
-      for (const auto &up_id : connectivity_up.at(nid))
-      {
-        if (dirty_set.contains(up_id)) (*in_degree[nid])++;
-      }
-    }
-
-    if (connectivity_dw.contains(nid))
-    {
-      for (const auto &dw_id : connectivity_dw.at(nid))
-      {
-        if (dirty_set.contains(dw_id)) dirty_dw[nid].push_back(dw_id);
-      }
-    }
-  }
-
-  // Coordination primitives
-  // Note: sync primitives and state tracking are declared BEFORE the ThreadPool
-  // so that worker threads running tasks are joined during ~ThreadPool() BEFORE
-  // any of these captured stack synchronization primitives are destroyed.
+  // Synchronization state outlives both local and borrowed pools because we
+  // always wait until active_tasks reaches 0 before returning.
   std::mutex              sync_mutex;
   std::condition_variable sync_cv;
 
   std::atomic<bool>  cancelled(false);
-  std::atomic<int>   remaining_nodes(static_cast<int>(dirty_node_ids.size()));
+  std::atomic<int>   remaining_nodes(static_cast<int>(node_count));
+  std::atomic<int>   active_tasks(0);
   std::exception_ptr captured_error = nullptr;
   std::mutex         error_mutex;
 
-  // Self-referencing task schedule lambda
-  // Declared BEFORE ThreadPool so that pool workers join before schedule_node
-  // is destroyed
-  std::function<void(const std::string &)> schedule_node;
+  auto notify_if_done =
+      [&active_tasks, &remaining_nodes, &cancelled, &sync_mutex, &sync_cv]()
+  {
+    if (active_tasks.load(std::memory_order_acquire) == 0 &&
+        (cancelled.load() || remaining_nodes.load() == 0))
+    {
+      std::lock_guard<std::mutex> lock(sync_mutex);
+      sync_cv.notify_all();
+    }
+  };
 
-  ThreadPool pool(num_threads);
+  struct TaskGuard
+  {
+    std::atomic<int>        &active;
+    std::atomic<int>        &remaining;
+    std::atomic<bool>       &cancelled;
+    std::mutex              &mutex;
+    std::condition_variable &cv;
+
+    ~TaskGuard()
+    {
+      if (this->active.fetch_sub(1, std::memory_order_acq_rel) == 1 &&
+          (this->cancelled.load() || this->remaining.load() == 0))
+      {
+        std::lock_guard<std::mutex> lock(this->mutex);
+        this->cv.notify_all();
+      }
+    }
+  };
+
+  // Fast-path single-node or single-thread execution when no persistent pool
+  // was requested (preserves worker-thread semantics when p_pool is provided).
+  if (!options.p_pool && (node_count == 1 || options.num_threads == 1))
+  {
+    ScopedCancelPredicate scoped_cancel(&options.is_cancelled);
+
+    for (const auto &nid : sorted_id)
+    {
+      if (is_execution_cancelled(&options.is_cancelled) ||
+          (cancel_cb && cancel_cb(nid)))
+        return;
+
+      Node *p_node = node_ptrs[index_of.at(nid)];
+      this->graph_progress_event.notify(nid, sorted_id, true);
+      p_node->update();
+      this->graph_progress_event.notify(nid, sorted_id, false);
+    }
+
+    this->post_update();
+    return;
+  }
+
+  std::unique_ptr<ThreadPool> local_pool;
+  ThreadPool                 *p_pool = options.p_pool;
+
+  if (!p_pool)
+  {
+    local_pool = std::make_unique<ThreadPool>(options.num_threads,
+                                              options.thread_setup);
+    p_pool = local_pool.get();
+  }
+
+  std::function<void(size_t)> schedule_node;
 
   schedule_node = [this,
-                   &pool,
+                   p_pool,
+                   &unique_ids,
+                   &node_ptrs,
                    &in_degree,
                    &dirty_dw,
                    &sync_mutex,
                    &sync_cv,
                    &cancelled,
                    &remaining_nodes,
+                   &active_tasks,
                    &sorted_id,
                    &captured_error,
                    &error_mutex,
-                   &schedule_node](const std::string &nid)
+                   &cancel_cb,
+                   &options,
+                   &schedule_node,
+                   &notify_if_done](size_t idx)
   {
     if (cancelled.load()) return;
 
-    pool.enqueue_detached(
+    active_tasks.fetch_add(1, std::memory_order_acq_rel);
+
+    const bool accepted = p_pool->try_enqueue_detached(
         [this,
-         nid,
-         &pool,
+         idx,
+         &unique_ids,
+         &node_ptrs,
          &in_degree,
          &dirty_dw,
          &sync_mutex,
          &sync_cv,
          &cancelled,
          &remaining_nodes,
+         &active_tasks,
          &sorted_id,
          &captured_error,
          &error_mutex,
+         &cancel_cb,
+         &options,
          &schedule_node]()
         {
+          TaskGuard guard{active_tasks,
+                          remaining_nodes,
+                          cancelled,
+                          sync_mutex,
+                          sync_cv};
+
           if (cancelled.load()) return;
-
-          // Check if execution was cancelled before running this node
-          if (this->cancel_update_callback && this->cancel_update_callback(nid))
-          {
-            cancelled.store(true);
-
-            {
-              std::lock_guard<std::mutex> lock(sync_mutex);
-              sync_cv.notify_all();
-            }
-
-            return;
-          }
 
           try
           {
+            const std::string &nid = unique_ids[idx];
+
+            if (is_execution_cancelled(&options.is_cancelled) ||
+                (cancel_cb && cancel_cb(nid)))
+            {
+              cancelled.store(true);
+              return;
+            }
+
+            ScopedCancelPredicate scoped_cancel(&options.is_cancelled);
+
+            Node *p_node = node_ptrs[idx];
+
             this->graph_progress_event.notify(nid, sorted_id, true);
 
             Logger::log()->trace(
                 "Graph::update_parallel: updating node: {}({})",
-                this->get_node_ref_by_id(nid)->get_label(),
+                p_node->get_label(),
                 nid);
 
-            this->get_node_ref_by_id(nid)->update();
+            p_node->update();
 
             this->graph_progress_event.notify(nid, sorted_id, false);
+
+            if (cancelled.load()) return;
+
+            for (const size_t dw_idx : dirty_dw[idx])
+            {
+              const int prev_deg = in_degree[dw_idx].fetch_sub(
+                  1,
+                  std::memory_order_acq_rel);
+
+              if (prev_deg == 1) schedule_node(dw_idx);
+            }
+
+            --remaining_nodes;
           }
           catch (...)
           {
-            // Capture first exception thrown by a node and trigger cancellation
-            // to unblock the waiting thread and prevent deadlocks
             {
               std::lock_guard<std::mutex> lock(error_mutex);
               if (!captured_error) captured_error = std::current_exception();
@@ -814,76 +1140,48 @@ void Graph::execute_parallel(const std::vector<std::string> &dirty_node_ids,
 
             cancelled.store(true);
             --remaining_nodes;
-
-            {
-              std::lock_guard<std::mutex> lock(sync_mutex);
-              sync_cv.notify_all();
-            }
-
-            return;
-          }
-
-          if (cancelled.load()) return;
-
-          // Decrement in-degree of downstream dirty nodes
-          for (const auto &dw_id : dirty_dw.at(nid))
-          {
-            int prev_deg = in_degree.at(dw_id)->fetch_sub(1);
-
-            if (prev_deg == 1)
-            {
-              // All upstream dependencies complete for dw_id; schedule dw_id
-              schedule_node(dw_id);
-            }
-          }
-
-          if (--remaining_nodes == 0)
-          {
-            std::lock_guard<std::mutex> lock(sync_mutex);
-            sync_cv.notify_all();
           }
         });
+
+    if (!accepted)
+    {
+      active_tasks.fetch_sub(1, std::memory_order_acq_rel);
+      notify_if_done();
+    }
   };
 
-  // Collect initial nodes with in-degree == 0 before launching any tasks
-  // to avoid race conditions with concurrently completing worker threads.
-  std::vector<std::string> initial_nodes;
+  // Hold a synthetic active count while submitting initial roots so
+  // active_tasks cannot transiently drop to zero mid-submission.
+  active_tasks.fetch_add(1, std::memory_order_acq_rel);
 
-  for (const auto &nid : dirty_node_ids)
+  for (size_t i = 0; i < node_count; ++i)
   {
-    if (in_degree[nid]->load() == 0)
-    {
-      initial_nodes.push_back(nid);
-    }
+    if (base_in_degree[i] == 0) schedule_node(i);
   }
 
-  // Launch initial nodes
-  for (const auto &nid : initial_nodes)
+  if (active_tasks.fetch_sub(1, std::memory_order_acq_rel) == 1)
   {
-    schedule_node(nid);
+    std::lock_guard<std::mutex> lock(sync_mutex);
+    sync_cv.notify_all();
   }
 
-  // Wait for all nodes to finish or update to be cancelled
+  // Always wait for every active task to finish before touching stack state or
+  // returning to callers (required when reusing a persistent ThreadPool).
   {
     std::unique_lock<std::mutex> lock(sync_mutex);
     sync_cv.wait(lock,
-                 [&remaining_nodes, &cancelled]()
-                 { return remaining_nodes.load() == 0 || cancelled.load(); });
+                 [&active_tasks, &remaining_nodes, &cancelled]()
+                 {
+                   return active_tasks.load(std::memory_order_acquire) == 0 &&
+                          (remaining_nodes.load() == 0 || cancelled.load());
+                 });
   }
 
-  // Ensure all active workers have joined before checking errors or completing
-  pool.stop_and_join();
+  if (local_pool) local_pool->stop_and_join();
 
-  // If a node threw an exception, rethrow it here
-  if (captured_error)
-  {
-    std::rethrow_exception(captured_error);
-  }
+  if (captured_error) std::rethrow_exception(captured_error);
 
-  if (!cancelled.load())
-  {
-    this->post_update();
-  }
+  if (!cancelled.load()) this->post_update();
 }
 
 std::future<void> Graph::update_async(size_t num_threads)
@@ -920,11 +1218,10 @@ std::future<void> Graph::update_async(const std::vector<std::string> &node_ids,
                                      node_id);
         }
 
-        std::vector<std::string> dirty_node_ids = this->get_nodes_to_update(
-            node_ids);
-
-        for (const auto &nid : dirty_node_ids)
-          this->get_node_ref_by_id(nid)->is_dirty = true;
+        std::vector<std::string> dirty_node_ids = this->plan_update_nodes(
+            node_ids,
+            /*all=*/false,
+            /*throw_on_cycle=*/true);
 
         this->execute_parallel(dirty_node_ids, num_threads);
       });

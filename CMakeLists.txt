@@ -17,14 +17,7 @@ message(STATUS "│ GNODE_ENABLE_UNIT_TESTS: ${GNODE_ENABLE_UNIT_TESTS}")
 message(STATUS "└─────────────────────────────────────")
 
 set(CMAKE_CXX_STANDARD 20)
-
-if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
-  # MSVC compiler options
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4")
-else()
-  # GNU compiler options
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra")
-endif()
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR}/bin)
 

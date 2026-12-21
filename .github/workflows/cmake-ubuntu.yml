@@ -73,8 +73,48 @@ jobs:
         -DCMAKE_CXX_COMPILER=${{ matrix.cpp_compiler }}
         -DCMAKE_C_COMPILER=${{ matrix.c_compiler }}
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+        -DGNODE_ENABLE_EXAMPLES=ON
+        -DGNODE_ENABLE_TESTS=ON
+        -DGNODE_ENABLE_UNIT_TESTS=ON
         -S ${{ github.workspace }}
 
     - name: Build
       # Build your program with the given configuration. Note that --config is needed because the default Windows generator is a multi-config generator (Visual Studio generator).
       run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --config ${{ matrix.build_type }}
+
+    - name: Run unit tests
+      run: ${{ steps.strings.outputs.build-output-dir }}/bin/gnode_unit_tests
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: tsan
+            flags: -fsanitize=thread -g -O1
+          - name: asan-ubsan
+            flags: -fsanitize=address,undefined -g -O1
+    steps:
+    - uses: actions/checkout@v3
+      with:
+        submodules: recursive
+
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get -y install libspdlog-dev
+
+    - name: Configure (${{ matrix.name }})
+      run: >
+        cmake -B ${{ github.workspace }}/build-${{ matrix.name }}
+        -DCMAKE_BUILD_TYPE=RelWithDebInfo
+        -DCMAKE_CXX_FLAGS="${{ matrix.flags }}"
+        -DGNODE_ENABLE_UNIT_TESTS=ON
+        -S ${{ github.workspace }}
+
+    - name: Build (${{ matrix.name }})
+      run: cmake --build ${{ github.workspace }}/build-${{ matrix.name }} -j
+
+    - name: Test (${{ matrix.name }})
+      run: ${{ github.workspace }}/build-${{ matrix.name }}/bin/gnode_unit_tests

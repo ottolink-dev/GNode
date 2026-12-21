@@ -791,3 +791,64 @@ TEST(SubGraphTest, RemoveOrphanLinksAfterPortRemoval)
   EXPECT_TRUE(root.get_links().empty());
   EXPECT_NO_THROW(root.update());
 }
+
+TEST(SubGraphTest, RebindSubgraphOverlappingPorts)
+{
+  auto child1 = std::make_shared<gnode::Graph>("child1_overlap");
+  auto in1 = child1->add_node<gnode::NodeIn<float>>("x");
+  auto out1 = child1->add_node<gnode::NodeOut<float>>("y");
+  child1->new_link(in1, "value", out1, "value");
+
+  auto child2 = std::make_shared<gnode::Graph>("child2_overlap");
+  auto in2 = child2->add_node<gnode::NodeIn<float>>("x");
+  auto mul2 = child2->add_node<MultiplyNode>(5.0f);
+  auto out2 = child2->add_node<gnode::NodeOut<float>>("y");
+  child2->new_link(in2, "value", mul2, "in");
+  child2->new_link(mul2, "out", out2, "value");
+
+  gnode::Graph root("root_overlap");
+  auto         src = root.add_node<ValueNode>(3.0f);
+  auto         sg_id = root.add_node<gnode::SubGraphNode>("sg", child1);
+  auto        *sg = root.get_node_ref_by_id<gnode::SubGraphNode>(sg_id);
+  ASSERT_NE(sg, nullptr);
+
+  sg->auto_bind_ports();
+  ASSERT_TRUE(root.new_link(src, "value", sg_id, "x"));
+
+  root.update();
+  EXPECT_FLOAT_EQ(*sg->get_value_ref<float>("y"), 3.0f);
+
+  sg->set_subgraph(child2);
+  sg->auto_bind_ports();
+
+  root.update();
+  EXPECT_FLOAT_EQ(*sg->get_value_ref<float>("y"), 15.0f);
+}
+
+TEST(SubGraphTest, RebindSubgraphTypeChange)
+{
+  auto child_float = std::make_shared<gnode::Graph>("child_float");
+  child_float->add_node<gnode::NodeIn<float>>("x");
+
+  auto child_int = std::make_shared<gnode::Graph>("child_int");
+  child_int->add_node<gnode::NodeIn<int>>("x");
+
+  gnode::SubGraphNode sg("sg", child_float);
+  sg.auto_bind_ports();
+  EXPECT_TRUE(sg.has_port<float>("x"));
+
+  sg.set_subgraph(child_int);
+  sg.auto_bind_ports();
+  EXPECT_TRUE(sg.has_port<int>("x"));
+  EXPECT_FALSE(sg.has_port<float>("x"));
+}
+
+TEST(SubGraphTest, DuplicateSlotNameThrows)
+{
+  auto child = std::make_shared<gnode::Graph>("child_dup");
+  child->add_node<gnode::NodeIn<float>>("dup");
+  child->add_node<gnode::NodeOut<float>>("dup");
+
+  gnode::SubGraphNode sg("sg", child);
+  EXPECT_THROW(sg.auto_bind_ports(), std::runtime_error);
+}

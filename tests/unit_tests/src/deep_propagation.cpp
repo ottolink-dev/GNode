@@ -26,5 +26,6 @@ TEST(GraphUpdate, DeepPropagation)
   auto *result = g.get_node_ref_by_id<Add>(adds.back())
                      ->get_value_ref<float>("a + b");
 
-  EXPECT_NE(result, nullptr);
+  ASSERT_NE(result, nullptr);
+  EXPECT_FLOAT_EQ(*result, 101.f);
 }

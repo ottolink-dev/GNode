@@ -118,21 +118,20 @@ public:
    */
   EventConnection subscribe(callback_t callback)
   {
-    std::lock_guard<std::recursive_mutex> lock(*mutex_);
+    std::lock_guard<std::recursive_mutex> lock(state_->mutex);
 
-    const listener_id_t id = next_id_++;
+    const listener_id_t id = state_->next_id++;
 
-    listeners_.push_back({id, std::move(callback)});
+    state_->listeners.push_back({id, std::move(callback)});
 
-    // Capture a weak handle to the Event's lifetime token. If the Event is
-    // destroyed before the connection disconnects, the token is gone and the
-    // disconnect becomes a safe no-op (prevents UAF on listeners_).
-    std::weak_ptr<void> alive = alive_token_;
+    // Capture a weak handle to the shared state so disconnecting after the
+    // Event has been destroyed or moved is a safe, race-free no-op.
+    std::weak_ptr<State> weak_state = state_;
 
     return EventConnection(
-        [this, id, alive]()
+        [weak_state, id]()
         {
-          if (!alive.expired()) this->unsubscribe(id);
+          if (auto state = weak_state.lock()) unsubscribe(*state, id);
         });
   }
 
@@ -140,16 +139,20 @@ public:
    * @brief Notify all subscribers with the given arguments.
    *
    * Copies the listener list internally to allow callbacks to safely
-   * unsubscribe themselves during execution.
+   * unsubscribe themselves during execution. Holds the event mutex while
+   * callbacks run so that disconnect() waits for any in-flight notification to
+   * finish; subscribers invoked from parallel updates must therefore be
+   * thread-safe and non-blocking (avoid acquiring locks held by callers waiting
+   * on the update to finish).
    */
   void notify(Args... args)
   {
     // held while the callbacks run, recursive so that they can subscribe or
     // disconnect themselves
-    std::lock_guard<std::recursive_mutex> lock(*mutex_);
+    std::lock_guard<std::recursive_mutex> lock(state_->mutex);
 
     // copy to allow callbacks to disconnect themselves safely
-    auto listeners = listeners_;
+    auto listeners = state_->listeners;
 
     for (auto &listener : listeners)
     {
@@ -164,29 +167,25 @@ private:
     callback_t    callback;
   };
 
-  void unsubscribe(listener_id_t id)
+  struct State
   {
-    std::lock_guard<std::recursive_mutex> lock(*mutex_);
+    std::recursive_mutex  mutex;
+    std::vector<Listener> listeners;
+    listener_id_t         next_id = 0;
+  };
 
-    listeners_.erase(std::remove_if(listeners_.begin(),
-                                    listeners_.end(),
-                                    [id](const Listener &listener)
-                                    { return listener.id == id; }),
-                     listeners_.end());
+  static void unsubscribe(State &state, listener_id_t id)
+  {
+    std::lock_guard<std::recursive_mutex> lock(state.mutex);
+
+    state.listeners.erase(std::remove_if(state.listeners.begin(),
+                                         state.listeners.end(),
+                                         [id](const Listener &listener)
+                                         { return listener.id == id; }),
+                          state.listeners.end());
   }
 
-  std::vector<Listener> listeners_;
-
-  listener_id_t next_id_ = 0;
-
-  // guards the listeners (a pointer, so that the Event stays movable)
-  std::unique_ptr<std::recursive_mutex> mutex_ =
-      std::make_unique<std::recursive_mutex>();
-
-  // Pure lifetime sentinel: destroyed together with the Event. A weak_ptr to
-  // this token lets an outliving EventConnection detect a dead Event and skip
-  // the unsubscribe (see subscribe()).
-  std::shared_ptr<void> alive_token_ = std::make_shared<char>();
+  std::shared_ptr<State> state_ = std::make_shared<State>();
 };
 
 } // namespace gnode

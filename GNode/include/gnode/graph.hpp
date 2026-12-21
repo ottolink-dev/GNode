@@ -14,6 +14,7 @@
  */
 
 #pragma once
+#include <algorithm>
 #include <functional>
 #include <future>
 #include <map>
@@ -25,10 +26,33 @@
 #include "gnode/node.hpp"
 #include "gnode/point.hpp"
 
-typedef unsigned int uint;
-
 namespace gnode
 {
+
+class ThreadPool; // forward
+
+/**
+ * @brief Execution configuration for parallel graph updates.
+ */
+struct ExecuteOptions
+{
+  /** Number of worker threads (0 for hardware concurrency). Ignored when
+   * p_pool is provided. */
+  size_t num_threads = 0;
+
+  /** Optional per-node cancellation callback checked before each node. */
+  std::function<bool(const std::string &node_id)> cancel_callback = {};
+
+  /** Optional side-effect-free cancellation predicate propagated into nested
+   * subgraphs. */
+  std::function<bool()> is_cancelled = {};
+
+  /** Optional persistent thread pool to reuse across update passes. */
+  ThreadPool *p_pool = nullptr;
+
+  /** Optional setup callback invoked once per temporary pool worker thread. */
+  std::function<void()> thread_setup = {};
+};
 
 /**
  * @brief The Graph class provides methods for manipulating nodes and
@@ -221,9 +245,13 @@ public:
    *
    * @return An available unique identifier.
    * */
-  uint get_id_count() const { return this->id_count; }
+  unsigned int get_id_count() const { return this->id_count; }
 
-  uint *get_id_count_ref() { return &this->id_count; }
+  [[deprecated("Use get_id_count() / set_id_count()")]]
+  unsigned int *get_id_count_ref()
+  {
+    return &this->id_count;
+  }
 
   /**
    * @brief Get the link storage.
@@ -284,16 +312,17 @@ public:
    *
    * @return Nodes map.
    */
-  const std::map<std::string, std::shared_ptr<Node>> &get_nodes()
+  const std::map<std::string, std::shared_ptr<Node>> &get_nodes() const
   {
     return this->nodes;
   }
 
   /** Get node list for update priority */
   std::vector<std::string> get_nodes_to_update(
-      const std::vector<std::string> &node_ids);
+      const std::vector<std::string> &node_ids) const;
 
-  std::vector<std::string> get_nodes_to_update(const std::string &node_id);
+  std::vector<std::string> get_nodes_to_update(
+      const std::string &node_id) const;
 
   /**
    * @brief Checks whether the graph contains a cycle.
@@ -323,7 +352,7 @@ public:
    * @return true If the ID is available.
    * @return false If the ID is already taken.
    */
-  bool is_node_id_available(const std::string &node_id);
+  bool is_node_id_available(const std::string &node_id) const;
 
   /**
    * @brief Checks whether a target node is reachable from a start node.
@@ -351,9 +380,15 @@ public:
   virtual void post_update() {}
 
   /**
+   * @brief Notify the graph that a port index was removed from one of its nodes
+   * so incident links can be removed or shifted cleanly.
+   */
+  void on_node_port_removed(const std::string &node_id, int port_index);
+
+  /**
    * @brief Print the current graph structure.
    */
-  void print();
+  void print() const;
 
   /**
    * @brief Remove a node from the graph by its ID.
@@ -374,7 +409,10 @@ public:
    *
    * @param new_id An available unique identifier.
    * */
-  void set_id_count(uint new_id_count) { this->id_count = new_id_count; }
+  void set_id_count(unsigned int new_id_count)
+  {
+    this->id_count = new_id_count;
+  }
 
   /**
    * @brief Event triggered before and after a node is updated.
@@ -383,6 +421,9 @@ public:
    * 1. The ID of the node currently being updated.
    * 2. The full sorted list of node IDs scheduled for this update pass.
    * 3. A boolean: true if triggered before the node's update, false if after.
+   *
+   * During parallel updates, callbacks run on worker threads while the event
+   * mutex is held; subscribers must be thread-safe and non-blocking.
    */
   Event<const std::string &, const std::vector<std::string> &, bool>
       graph_progress_event;
@@ -478,6 +519,14 @@ public:
 
 protected:
   /**
+   * @brief Compute the ordered execution plan for a full or selective update.
+   */
+  std::vector<std::string> plan_update_nodes(
+      const std::vector<std::string> &node_ids,
+      bool                            all,
+      bool                            throw_on_cycle) const;
+
+  /**
    * @brief Execute a set of dirty nodes concurrently using task-based
    * dependency counting.
    *
@@ -486,6 +535,13 @@ protected:
    */
   virtual void execute_parallel(const std::vector<std::string> &dirty_node_ids,
                                 size_t num_threads = 0);
+
+  /**
+   * @brief Execute a set of dirty nodes concurrently using explicit execution
+   * options (optional persistent thread pool and per-run cancellation).
+   */
+  virtual void execute_parallel(const std::vector<std::string> &dirty_node_ids,
+                                const ExecuteOptions           &options);
   /**
    * @brief A map of node IDs to shared pointers of Node objects.
    */
@@ -500,7 +556,7 @@ private:
   /**
    * @brief Keep track of unique identifiers.
    */
-  uint id_count = 0;
+  unsigned int id_count = 0;
 
   /**
    * @brief Graph id

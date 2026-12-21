@@ -6,18 +6,20 @@
 namespace gnode
 {
 
-// Initialize the static member
-std::shared_ptr<spdlog::logger> Logger::instance = nullptr;
-
 std::shared_ptr<spdlog::logger> &Logger::log()
 {
-  if (!instance)
+  static std::shared_ptr<spdlog::logger> logger = []()
   {
-    instance = spdlog::stdout_color_mt("console_gnode");
+    auto instance = spdlog::get("console_gnode");
+
+    if (!instance) instance = spdlog::stdout_color_mt("console_gnode");
+
     instance->set_pattern("[gnode-] [%H:%M:%S] [%^---%L---%$] %v");
-    instance->set_level(spdlog::level::trace);
-  }
-  return instance;
+    instance->set_level(spdlog::level::info);
+    return instance;
+  }();
+
+  return logger;
 }
 
 } // namespace gnode

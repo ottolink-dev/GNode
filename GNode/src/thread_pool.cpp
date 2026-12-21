@@ -7,7 +7,7 @@
 namespace gnode
 {
 
-ThreadPool::ThreadPool(size_t num_threads)
+ThreadPool::ThreadPool(size_t num_threads, std::function<void()> thread_init)
 {
   if (num_threads == 0)
   {
@@ -21,8 +21,10 @@ ThreadPool::ThreadPool(size_t num_threads)
   for (size_t i = 0; i < num_threads; ++i)
   {
     this->workers.emplace_back(
-        [this]()
+        [this, thread_init]()
         {
+          if (thread_init) thread_init();
+
           while (true)
           {
             std::function<void()> task;
@@ -40,7 +42,7 @@ ThreadPool::ThreadPool(size_t num_threads)
               this->tasks.pop();
             }
 
-            task();
+            if (task) task();
           }
         });
   }

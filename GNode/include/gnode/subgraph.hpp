@@ -97,7 +97,15 @@ public:
 
     if (parent_val && inner_val)
     {
-      if (*inner_val != *parent_val)
+      if constexpr (requires(const T &a, const T &b) { a != b; })
+      {
+        if (*inner_val != *parent_val)
+        {
+          *inner_val = *parent_val;
+          this->is_dirty = true;
+        }
+      }
+      else
       {
         *inner_val = *parent_val;
         this->is_dirty = true;
@@ -182,6 +190,11 @@ public:
   void expose_input(const std::shared_ptr<NodeIn<T>> &node_in)
   {
     const std::string &name = node_in->get_slot_name();
+
+    if (this->has_port(name))
+      throw std::runtime_error("SubGraphNode::expose_input: duplicate port: " +
+                               name);
+
     this->add_port<T>(PortType::IN, name);
     this->inputs.push_back({name, node_in});
   }
@@ -193,6 +206,11 @@ public:
   void expose_output(const std::shared_ptr<NodeOut<T>> &node_out)
   {
     const std::string &name = node_out->get_slot_name();
+
+    if (this->has_port(name))
+      throw std::runtime_error("SubGraphNode::expose_output: duplicate port: " +
+                               name);
+
     this->add_port<T>(PortType::OUT, name);
     this->outputs.push_back({name, node_out});
   }
@@ -245,6 +263,7 @@ private:
   std::shared_ptr<Graph>     subgraph;
   std::vector<InputBinding>  inputs;
   std::vector<OutputBinding> outputs;
+  std::vector<std::string>   stale_bound_ports;
 };
 
 } // namespace gnode

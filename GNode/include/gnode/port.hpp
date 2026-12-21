@@ -67,6 +67,11 @@ public:
   std::string get_data_type() const { return this->data_type; }
 
   /**
+   * @brief Retrieves RTTI type info for reliable cross-library type checks.
+   */
+  virtual const std::type_info &get_type_info() const { return typeid(void); }
+
+  /**
    * @brief Retrieves the label of the port.
    * @return A string representing the port's label.
    */
@@ -149,6 +154,8 @@ public:
    * @return The port type, which is always `PortType::IN`.
    */
   PortType get_port_type() const override { return PortType::IN; }
+
+  const std::type_info &get_type_info() const override { return typeid(T); }
 
   /**
    * @brief Retrieves a reference to the data value stored in this input port.
@@ -254,12 +261,6 @@ public:
   }
 
   /**
-   * @brief Retrieves the type name of the data handled by this output port.
-   * @return A string representing the type name.
-   */
-  std::string get_data_type() const { return typeid(T).name(); }
-
-  /**
    * @brief Returns the type of the port as an output port.
    *
    * This method overrides the base class implementation to indicate that this
@@ -268,6 +269,8 @@ public:
    * @return The port type, which is always `PortType::OUT`.
    */
   PortType get_port_type() const override { return PortType::OUT; }
+
+  const std::type_info &get_type_info() const override { return typeid(T); }
 
   /**
    * @brief Retrieves a reference to the data value stored in this output port.

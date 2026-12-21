@@ -59,9 +59,6 @@ private:
 
   // Disable assignment operator
   Logger &operator=(const Logger &) = delete;
-
-  // Static member to hold the singleton instance
-  static std::shared_ptr<spdlog::logger> instance;
 };
 
 } // namespace gnode

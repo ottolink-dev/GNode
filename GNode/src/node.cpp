@@ -116,7 +116,7 @@ bool Node::is_port_connected(const std::string &port_label) const
 {
   int index = this->get_port_index(port_label);
   if (index == -1) throw std::runtime_error("Port not found: " + port_label);
-  return this->is_port_connected(this->get_port_index(port_label));
+  return this->is_port_connected(index);
 }
 
 bool Node::remove_port(const std::string &port_label)
@@ -131,6 +131,8 @@ bool Node::remove_port(int port_index)
 {
   if (port_index < 0 || port_index >= static_cast<int>(this->ports.size()))
     return false;
+
+  if (this->p_graph) this->p_graph->on_node_port_removed(this->id, port_index);
 
   this->ports.erase(this->ports.begin() + port_index);
   return true;

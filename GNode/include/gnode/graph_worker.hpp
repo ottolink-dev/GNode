@@ -10,7 +10,7 @@
 
 #pragma once
 
-#include <condition_variable>
+#include <atomic>
 #include <deque>
 #include <exception>
 #include <functional>
@@ -24,7 +24,8 @@
 namespace gnode
 {
 
-class Graph; // forward
+class Graph;      // forward
+class ThreadPool; // forward
 
 /**
  * @class GraphWorker
@@ -38,16 +39,20 @@ public:
   GraphWorker();
   ~GraphWorker();
 
+  GraphWorker(const GraphWorker &) = delete;
+  GraphWorker &operator=(const GraphWorker &) = delete;
+
   /**
    * @brief Queues the specified nodes and their downstream dependencies, or the
    * whole graph if p_node_ids is null. Cancels any update of that graph in
    * progress: it will resume with what was left plus the newly requested nodes.
-   * Never blocks.
-   * @param graph The graph to update.
+   * Never blocks. The graph must be owned by a std::shared_ptr.
+   * @param graph The graph to update (must be managed by std::shared_ptr).
    * @param p_node_ids Optional subset of dirty node IDs. If null, the entire
    * graph is scheduled.
    * @return true if the job was queued/accepted, false if background updates
    * are disabled and the caller should update synchronously.
+   * @throws std::invalid_argument if graph is not managed by std::shared_ptr.
    */
   bool request(Graph                          &graph,
                const std::vector<std::string> *p_node_ids = nullptr);
@@ -102,6 +107,12 @@ public:
    * OpenMP init). */
   static inline std::function<void()> thread_setup;
 
+  /** Thread-safe setters for static hooks. */
+  static void set_enabled(std::function<bool()> callback);
+  static void set_post_to_caller(
+      std::function<void(std::function<void()>)> callback);
+  static void set_thread_setup(std::function<void()> callback);
+
   // --- Instance Callbacks ---
 
   /** Callback invoked when an update pass terminates with an unhandled
@@ -122,19 +133,24 @@ private:
 
   bool                      check_cancel(int pass, const std::string &node_id);
   void                      end_pass();
+  ThreadPool               &ensure_pool();
   std::deque<Job>::iterator find_job(const Graph &graph);
+  void                      notify_held_state(bool should_be_held);
   void                      schedule_start_next();
   void                      start_next();
+  void                      stop_internal(bool reschedule);
 
   // Caller thread state
-  std::deque<Job>          jobs;
-  std::shared_ptr<Graph>   graph;
-  std::vector<std::string> planned;
-  std::set<std::string>    started;
-  std::exception_ptr       error;
-  std::thread              thread;
-  bool                     start_next_pending = false;
-  bool                     held = false;
+  std::deque<Job>             jobs;
+  std::shared_ptr<Graph>      graph;
+  std::vector<std::string>    planned;
+  std::set<std::string>       started;
+  std::exception_ptr          error;
+  std::unique_ptr<ThreadPool> pool;
+  std::thread                 thread;
+  bool                        start_next_pending = false;
+  bool                        held = false;
+  bool                        held_notified = false;
 
   // Shared coordination state
   // serializes access to worker state across caller and callback threads
@@ -153,9 +169,12 @@ private:
   std::atomic<int>  pass = 0;
 
   // Flush coordination state during finish()
-  std::atomic<bool>                  is_finishing = false;
   std::mutex                         flush_mutex;
+  int                                finish_depth = 0;
   std::vector<std::function<void()>> flush_callbacks;
+
+  // Guards reads/writes of static hook callbacks
+  static inline std::mutex hooks_mutex;
 };
 
 } // namespace gnode
