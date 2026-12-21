@@ -1,7 +1,7 @@
 var searchData=
 [
   ['id_0',['id',['../structgnode_1_1Event_1_1Listener.html#aa44a2bbcad242f6eaddcb2bff1479330',1,'gnode::Event::Listener::id'],['../classgnode_1_1Graph.html#a2dcc4d5e3f8ba7f5ecadfb92f2c36e34',1,'gnode::Graph::id'],['../classgnode_1_1Node.html#a3e41a3733f18c826ea536284295e44ba',1,'gnode::Node::id']]],
-  ['id_5fcount_1',['id_count',['../classgnode_1_1Graph.html#a3bf5b371263e4debf0c53f9f389d70b9',1,'gnode::Graph']]],
+  ['id_5fcount_1',['id_count',['../classgnode_1_1Graph.html#acaf83f67bd764f9ddf81ca509becde83',1,'gnode::Graph']]],
   ['immediate_20graph_20cancellation_2',['2. Immediate Graph Cancellation',['../md_docs_2subgraph__exceptions.html#autotoc_md37',1,'']]],
   ['important_20api_3',['Important API',['../index.html#autotoc_md20',1,'']]],
   ['important_20methods_4',['Important methods',['../index.html#autotoc_md24',1,'']]],
@@ -21,14 +21,13 @@ var searchData=
   ['inputport_20and_20outputport_20in_20port_20hpp_18',['Ports - InputPort and OutputPort (in port.hpp)',['../index.html#autotoc_md11',1,'']]],
   ['inputs_19',['inputs',['../classgnode_1_1SubGraphNode.html#a659c727455d727f76ebfc3454922677b',1,'gnode::SubGraphNode']]],
   ['installation_20',['Installation',['../index.html#autotoc_md2',1,'']]],
-  ['instance_21',['instance',['../classgnode_1_1Logger.html#a49018a60cb90359ad2f9a073b0af11c7',1,'gnode::Logger']]],
-  ['introduction_22',['Introduction',['../index.html#autotoc_md1',1,'']]],
+  ['introduction_21',['Introduction',['../index.html#autotoc_md1',1,'']]],
+  ['is_5fcancelled_22',['is_cancelled',['../structgnode_1_1ExecuteOptions.html#a70540187a9b93594d335a2f8bdf53e3e',1,'gnode::ExecuteOptions']]],
   ['is_5fdirty_23',['is_dirty',['../classgnode_1_1Node.html#aa513335727b2cf9d7562b19577373474',1,'gnode::Node']]],
-  ['is_5ffinishing_24',['is_finishing',['../classgnode_1_1GraphWorker.html#a57468246ba9f4f6eede5b0ebd3143248',1,'gnode::GraphWorker']]],
-  ['is_5fnode_5fid_5favailable_25',['is_node_id_available',['../classgnode_1_1Graph.html#a49f904ceace75a70d58f8047a71c8cb2',1,'gnode::Graph']]],
-  ['is_5fport_5fconnected_26',['is_port_connected',['../classgnode_1_1Node.html#ad50fc980ce93ff7ea49135ff24fa6230',1,'gnode::Node::is_port_connected(int port_index) const'],['../classgnode_1_1Node.html#adb9ca55b8a2d739ab63f71d93bef1b78',1,'gnode::Node::is_port_connected(const std::string &amp;port_label) const']]],
-  ['is_5freachable_27',['is_reachable',['../classgnode_1_1Graph.html#acc097cff980d014a25b7cc0cd4f06a4e',1,'gnode::Graph']]],
-  ['is_5fsame_5ftype_28',['is_same_type',['../classgnode_1_1BaseData.html#a4f018cf35bc2bcfa95532c47227e134d',1,'gnode::BaseData']]],
-  ['isubgraphinputnode_29',['ISubGraphInputNode',['../classgnode_1_1ISubGraphInputNode.html',1,'gnode']]],
-  ['isubgraphoutputnode_30',['ISubGraphOutputNode',['../classgnode_1_1ISubGraphOutputNode.html',1,'gnode']]]
+  ['is_5fnode_5fid_5favailable_24',['is_node_id_available',['../classgnode_1_1Graph.html#a4c70eb369b696135d59263f08e4b22ff',1,'gnode::Graph']]],
+  ['is_5fport_5fconnected_25',['is_port_connected',['../classgnode_1_1Node.html#ad50fc980ce93ff7ea49135ff24fa6230',1,'gnode::Node::is_port_connected(int port_index) const'],['../classgnode_1_1Node.html#adb9ca55b8a2d739ab63f71d93bef1b78',1,'gnode::Node::is_port_connected(const std::string &amp;port_label) const']]],
+  ['is_5freachable_26',['is_reachable',['../classgnode_1_1Graph.html#acc097cff980d014a25b7cc0cd4f06a4e',1,'gnode::Graph']]],
+  ['is_5fsame_5ftype_27',['is_same_type',['../classgnode_1_1BaseData.html#a4f018cf35bc2bcfa95532c47227e134d',1,'gnode::BaseData']]],
+  ['isubgraphinputnode_28',['ISubGraphInputNode',['../classgnode_1_1ISubGraphInputNode.html',1,'gnode']]],
+  ['isubgraphoutputnode_29',['ISubGraphOutputNode',['../classgnode_1_1ISubGraphOutputNode.html',1,'gnode']]]
 ];

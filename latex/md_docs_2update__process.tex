@@ -12,9 +12,9 @@ In sequential mode, {\ttfamily Graph\+::update()} executes synchronously on the 
 
 
 \begin{DoxyEnumerate}
-\item {\bfseries{Validation \& Ordering}}\+: Validates requested node IDs and computes a topological order ({\ttfamily topological\+\_\+sort} for full updates, or {\ttfamily get\+\_\+nodes\+\_\+to\+\_\+update} for selective updates). Throws {\ttfamily std\+::runtime\+\_\+error} if a cycle is detected.
-\item {\bfseries{Sequential Evaluation}}\+: Iterates through the sorted nodes one by one, checking {\ttfamily cancel\+\_\+update\+\_\+callback(nid)} before each {\ttfamily node-\/\texorpdfstring{$>$}{>}update()}.
-\item {\bfseries{Completion}}\+: Fires {\ttfamily graph-\/\texorpdfstring{$>$}{>}update\+\_\+finished()} once all scheduled nodes complete.
+\item {\bfseries{Validation \& Ordering}}\+: Validates requested node IDs and computes a topological order ({\ttfamily topological\+\_\+sort} for full updates, or {\ttfamily get\+\_\+nodes\+\_\+to\+\_\+update} for selective updates). Cycle checking is informational in sequential mode ({\ttfamily has\+\_\+cycle()}); cyclic nodes are omitted by Kahn\textquotesingle{}s algorithm without throwing.
+\item {\bfseries{Sequential Evaluation}}\+: Iterates through the sorted nodes one by one, checking any active parent cancellation predicate (from {\ttfamily Execute\+Options\+::is\+\_\+cancelled}) and {\ttfamily cancel\+\_\+update\+\_\+callback(nid)} before each {\ttfamily node-\/\texorpdfstring{$>$}{>}update()}.
+\item {\bfseries{Completion}}\+: Calls {\ttfamily post\+\_\+update()} once all scheduled nodes complete (when a non-\/empty selective plan ran, or after a full update).
 \end{DoxyEnumerate}
 
 
@@ -27,19 +27,19 @@ In sequential mode, {\ttfamily Graph\+::update()} executes synchronously on the 
 
 
 \begin{DoxyEnumerate}
-\item {\bfseries{Request \& Coalescing}}\+: {\ttfamily Graph\+Worker\+::request(graph, node\+\_\+ids)} acquires {\ttfamily state\+\_\+mutex}, coalesces dirty node IDs into the pending {\ttfamily Job} for that graph, and sets {\ttfamily cancelled = true} if that graph is currently mid-\/pass.
-\item {\bfseries{Pre-\/\+Compute Snapshot}}\+: On the caller thread, {\ttfamily start\+\_\+next()} calls {\ttfamily on\+\_\+pre\+\_\+async\+\_\+compute()} on all planned nodes before spawning the background {\ttfamily std\+::thread}.
-\item {\bfseries{Background Execution \& Resumption}}\+: The background thread runs {\ttfamily graph-\/\texorpdfstring{$>$}{>}execute\+\_\+parallel(planned)}. When it finishes (or is cancelled), it posts {\ttfamily end\+\_\+pass()} back to the caller thread via {\ttfamily post\+\_\+to\+\_\+caller}\+:
+\item {\bfseries{Request \& Coalescing}}\+: {\ttfamily Graph\+Worker\+::request(graph, node\+\_\+ids)} validates that {\ttfamily graph} is managed by {\ttfamily std\+::shared\+\_\+ptr}, acquires {\ttfamily callback\+\_\+state-\/\texorpdfstring{$>$}{>}mutex}, coalesces dirty node IDs into the pending {\ttfamily Job} for that graph, and sets {\ttfamily cancelled = true} if that graph is currently mid-\/pass.
+\item {\bfseries{Pre-\/\+Compute Snapshot}}\+: On the caller thread, {\ttfamily start\+\_\+next()} plans nodes with cycle checking ({\ttfamily plan\+\_\+update\+\_\+nodes(..., throw\+\_\+on\+\_\+cycle=true)}) and calls {\ttfamily on\+\_\+pre\+\_\+async\+\_\+compute()} on all planned nodes (rolling back snapshots if any hook throws) before spawning the coordinator {\ttfamily std\+::thread}.
+\item {\bfseries{Background Execution \& Resumption}}\+: The coordinator thread runs {\ttfamily graph-\/\texorpdfstring{$>$}{>}execute\+\_\+parallel(planned, options)} using a persistent {\ttfamily Thread\+Pool} owned by {\ttfamily Graph\+Worker} and explicit {\ttfamily Execute\+Options} (it does not mutate {\ttfamily graph-\/\texorpdfstring{$>$}{>}cancel\+\_\+update\+\_\+callback}). When it finishes (or is cancelled), it posts {\ttfamily end\+\_\+pass()} back to the caller thread via {\ttfamily post\+\_\+to\+\_\+caller}\+:
 \begin{DoxyItemize}
 \item {\bfseries{Error}}\+: Drops only the failing graph\textquotesingle{}s queued jobs and invokes {\ttfamily failed(error)}.
-\item {\bfseries{Preempted / Cancelled}}\+: Calls {\ttfamily on\+\_\+async\+\_\+compute\+\_\+cancelled()} on unstarted nodes and re-\/queues them with any newly requested nodes.
+\item {\bfseries{Preempted / Cancelled}}\+: Calls {\ttfamily on\+\_\+async\+\_\+compute\+\_\+cancelled()} on unstarted nodes and re-\/queues them with any newly requested nodes at the back of the queue for fair multi-\/graph scheduling.
 \item {\bfseries{Completed}}\+: Fires {\ttfamily graph-\/\texorpdfstring{$>$}{>}update\+\_\+finished()}.
 \end{DoxyItemize}
-\item {\bfseries{Synchronous Flush}}\+: {\ttfamily Graph\+Worker\+::finish()} stops background work and drains remaining queued jobs synchronously, cleaning up {\ttfamily is\+\_\+finishing} and {\ttfamily cancel\+\_\+update\+\_\+callback} even if a node throws.
+\item {\bfseries{Synchronous Flush}}\+: {\ttfamily Graph\+Worker\+::finish()} stops background work and drains remaining queued jobs synchronously using an RAII-\/guarded {\ttfamily finish\+\_\+depth} counter under {\ttfamily flush\+\_\+mutex}, cleaning up snapshots and dropping remaining jobs for a failing graph if an exception occurs.
 \end{DoxyEnumerate}
 
 \begin{quote}
-{\bfseries{Note\+:}} {\ttfamily Graph\+Worker} already executes updates via {\ttfamily Graph\+::execute\+\_\+parallel} (parallel DAG branch execution), so it provides both fire-\/and-\/forget scheduling ({\ttfamily Graph\+Worker\+::request()}) and parallel execution out of the box. Do not mix {\ttfamily Graph\+::update\+\_\+async()} with {\ttfamily Graph\+Worker} on the same {\ttfamily Graph}—{\ttfamily update\+\_\+async()} is a standalone {\ttfamily std\+::future\texorpdfstring{$<$}{<}void\texorpdfstring{$>$}{>}} wrapper around {\ttfamily execute\+\_\+parallel} (whose destructor blocks) and bypasses {\ttfamily Graph\+Worker}\textquotesingle{}s synchronization and cancellation. \end{quote}
+{\bfseries{Note\+:}} {\ttfamily Graph\+Worker} already executes updates via {\ttfamily Graph\+::execute\+\_\+parallel} (parallel DAG branch execution), so it provides both fire-\/and-\/forget scheduling ({\ttfamily Graph\+Worker\+::request()}) and parallel execution out of the box. Do not mix {\ttfamily Graph\+::update\+\_\+async()} with {\ttfamily Graph\+Worker} on the same {\ttfamily Graph}—{\ttfamily update\+\_\+async()} is a standalone {\ttfamily std\+::future\texorpdfstring{$<$}{<}void\texorpdfstring{$>$}{>}} wrapper around {\ttfamily execute\+\_\+parallel} (whose destructor blocks) and bypasses {\ttfamily Graph\+Worker}\textquotesingle{}s synchronization and cancellation. Use {\ttfamily set\+\_\+enabled()}, {\ttfamily set\+\_\+post\+\_\+to\+\_\+caller()}, and {\ttfamily set\+\_\+thread\+\_\+setup()} when modifying static hooks concurrently. \end{quote}
 
 
 
@@ -48,19 +48,23 @@ In sequential mode, {\ttfamily Graph\+::update()} executes synchronously on the 
 
 \DoxyHorRuler{0}
 \hypertarget{md_docs_2update__process_autotoc_md48}{}\doxysection{\texorpdfstring{3. Async Update with Parallel Graph Branch Execution ({\ttfamily Graph\+::execute\+\_\+parallel})}{3. Async Update with Parallel Graph Branch Execution ({\ttfamily Graph\+::execute\+\_\+parallel})}}\label{md_docs_2update__process_autotoc_md48}
-{\ttfamily Graph\+::execute\+\_\+parallel(dirty\+\_\+node\+\_\+ids, num\+\_\+threads)} ({\ttfamily GNode/src/graph.\+cpp}) parallelizes independent DAG branches using a {\ttfamily Thread\+Pool} ({\ttfamily \doxylink{thread__pool_8hpp}{GNode/include/gnode/thread\+\_\+pool.\+hpp}})\+:
+{\ttfamily Graph\+::execute\+\_\+parallel(dirty\+\_\+node\+\_\+ids, options)} ({\ttfamily GNode/src/graph.\+cpp}) parallelizes independent DAG branches using either a caller-\/supplied persistent {\ttfamily Thread\+Pool} or a temporary {\ttfamily Thread\+Pool} ({\ttfamily \doxylink{thread__pool_8hpp}{GNode/include/gnode/thread\+\_\+pool.\+hpp}})\+:
 
 
 \begin{DoxyEnumerate}
-\item {\bfseries{Cycle Check \& In-\/\+Degree Graph}}\+: Runs {\ttfamily topological\+\_\+sort(dirty\+\_\+node\+\_\+ids)} to verify acyclicity, then builds atomic {\ttfamily in\+\_\+degree\mbox{[}nid\mbox{]}} counters and {\ttfamily dirty\+\_\+dw\mbox{[}nid\mbox{]}} adjacency lists restricted to the dirty set.
-\item {\bfseries{Root Scheduling}}\+: All nodes with {\ttfamily in\+\_\+degree == 0} are enqueued immediately via {\ttfamily Thread\+Pool\+::enqueue\+\_\+detached()}.
-\item {\bfseries{Dynamic Fan-\/\+Out / Fan-\/\+In}}\+: When a node finishes {\ttfamily node-\/\texorpdfstring{$>$}{>}update()}, it atomically decrements {\ttfamily in\+\_\+degree\mbox{[}dw\+\_\+id\mbox{]}} for each downstream dirty node. Whichever upstream branch decrements {\ttfamily in\+\_\+degree} from {\ttfamily 1} to {\ttfamily 0} enqueues {\ttfamily dw\+\_\+id}.
+\item {\bfseries{Deduplication, Cycle Check \& Dense In-\/\+Degree Graph}}\+: Deduplicates {\ttfamily dirty\+\_\+node\+\_\+ids}, maps nodes to dense indices {\ttfamily 0..N-\/1}, builds adjacency and initial in-\/degrees in a single pass over {\ttfamily links}, and verifies acyclicity via Kahn\textquotesingle{}s algorithm (throwing {\ttfamily std\+::runtime\+\_\+error} on cycles).
+\item {\bfseries{Root Scheduling}}\+: All nodes with {\ttfamily in\+\_\+degree == 0} are enqueued immediately via {\ttfamily Thread\+Pool\+::try\+\_\+enqueue\+\_\+detached()} while tracking {\ttfamily active\+\_\+tasks}.
+\item {\bfseries{Dynamic Fan-\/\+Out / Fan-\/\+In}}\+: When a node finishes {\ttfamily node-\/\texorpdfstring{$>$}{>}update()}, it atomically decrements {\ttfamily in\+\_\+degree\mbox{[}dw\+\_\+idx\mbox{]}} for each downstream dirty node. Whichever upstream branch decrements {\ttfamily in\+\_\+degree} from {\ttfamily 1} to {\ttfamily 0} enqueues {\ttfamily dw\+\_\+idx}.
 \item {\bfseries{Cancellation \& Error Handling}}\+:
 \begin{DoxyItemize}
-\item Before executing or enqueuing, {\ttfamily cancelled.\+load()} and {\ttfamily cancel\+\_\+update\+\_\+callback(nid)} are checked.
-\item If any node throws, the first exception is captured, {\ttfamily cancelled} is set to {\ttfamily true}, {\ttfamily sync\+\_\+cv} is notified, {\ttfamily pool.\+stop\+\_\+and\+\_\+join()} waits for active workers, and the exception is rethrown.
+\item Before executing or enqueuing, {\ttfamily cancelled.\+load()}, {\ttfamily options.\+is\+\_\+cancelled} (also propagated into nested {\ttfamily Sub\+Graph\+Node} sequential updates via a thread-\/local scoped predicate), and {\ttfamily options.\+cancel\+\_\+callback} / {\ttfamily cancel\+\_\+update\+\_\+callback} are checked.
+\item If any node or scheduler step throws, the first exception is captured, {\ttfamily cancelled} is set to {\ttfamily true}, execution waits until {\ttfamily active\+\_\+tasks == 0}, any temporary pool is joined, and the exception is rethrown.
 \end{DoxyItemize}
 \end{DoxyEnumerate}
+
+\begin{quote}
+{\bfseries{Note\+:}} During parallel updates, {\ttfamily graph\+\_\+progress\+\_\+event} callbacks execute on worker threads while the event mutex is held. Subscribers must be thread-\/safe and non-\/blocking. \end{quote}
+
 
 
 

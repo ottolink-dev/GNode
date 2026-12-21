@@ -40,6 +40,8 @@ virtual \mbox{\hyperlink{classgnode_1_1Input_a7712dfa10d5afc87222c6e2e5ddff95d}{
 \begin{DoxyCompactList}\small\item\em Virtual destructor for \doxylink{classgnode_1_1Input}{Input}. \end{DoxyCompactList}\item 
 \mbox{\hyperlink{namespacegnode_a14d9d7d98707d0fafaf543221beb0059}{Port\+Type}} \mbox{\hyperlink{classgnode_1_1Input_aab10e3151eb06a482d0cb0c0f88c4830}{get\+\_\+port\+\_\+type}} () const override
 \begin{DoxyCompactList}\small\item\em Returns the type of the port as an input port. \end{DoxyCompactList}\item 
+const std\+::type\+\_\+info \& \mbox{\hyperlink{classgnode_1_1Input_ae406d69d72075ab275882198e829d86b}{get\+\_\+type\+\_\+info}} () const override
+\begin{DoxyCompactList}\small\item\em Retrieves RTTI type info for reliable cross-\/library type checks. \end{DoxyCompactList}\item 
 T \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classgnode_1_1Input_acb1fca297db05a418d408ee41fd17ca2}{get\+\_\+value\+\_\+ref}} ()
 \begin{DoxyCompactList}\small\item\em Retrieves a reference to the data value stored in this input port. \end{DoxyCompactList}\item 
 const T \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classgnode_1_1Input_a6a2d0e0071791926ff66030a12e1b0fc}{get\+\_\+value\+\_\+ref}} () const
@@ -157,6 +159,21 @@ The port type, which is always {\ttfamily \doxylink{namespacegnode_a14d9d7d98707
 
 
 Implements \mbox{\hyperlink{classgnode_1_1Port_a9d94a2c3a2a7f6b52b85d8216656d8ab}{gnode\+::\+Port}}.
+
+\Hypertarget{classgnode_1_1Input_ae406d69d72075ab275882198e829d86b}\index{gnode::Input$<$ T $>$@{gnode::Input$<$ T $>$}!get\_type\_info@{get\_type\_info}}
+\index{get\_type\_info@{get\_type\_info}!gnode::Input$<$ T $>$@{gnode::Input$<$ T $>$}}
+\doxysubsubsection{\texorpdfstring{get\_type\_info()}{get\_type\_info()}}
+{\footnotesize\ttfamily \label{classgnode_1_1Input_ae406d69d72075ab275882198e829d86b} 
+template$<$typename T$>$ \\
+const std\+::type\+\_\+info \& \mbox{\hyperlink{classgnode_1_1Input}{gnode\+::\+Input}}$<$ T $>$\+::get\+\_\+type\+\_\+info (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}, {\ttfamily [virtual]}}
+
+
+
+Retrieves RTTI type info for reliable cross-\/library type checks. 
+
+
+
+Reimplemented from \mbox{\hyperlink{classgnode_1_1Port_ac63da8219ab36c5d5a420e19500284e4}{gnode\+::\+Port}}.
 
 \Hypertarget{classgnode_1_1Input_acb1fca297db05a418d408ee41fd17ca2}\index{gnode::Input$<$ T $>$@{gnode::Input$<$ T $>$}!get\_value\_ref@{get\_value\_ref}}
 \index{get\_value\_ref@{get\_value\_ref}!gnode::Input$<$ T $>$@{gnode::Input$<$ T $>$}}

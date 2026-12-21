@@ -8,188 +8,220 @@
 \DoxyCodeLine{00004\ }
 \DoxyCodeLine{00015\ }
 \DoxyCodeLine{00016\ \textcolor{preprocessor}{\#pragma\ once}}
-\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <functional>}}
-\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <future>}}
-\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <map>}}
-\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <memory>}}
-\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <unordered\_set>}}
-\DoxyCodeLine{00022\ }
-\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{event_8hpp}{gnode/event.hpp}}"{}}}
-\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{link_8hpp}{gnode/link.hpp}}"{}}}
-\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{node_8hpp}{gnode/node.hpp}}"{}}}
-\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{point_8hpp}{gnode/point.hpp}}"{}}}
-\DoxyCodeLine{00027\ }
-\DoxyCodeLine{00028\ \textcolor{keyword}{typedef}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{graph_8hpp_a91ad9478d81a7aaf2593e8d9c3d06a14}{uint}};}
-\DoxyCodeLine{00029\ }
-\DoxyCodeLine{00030\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegnode}{gnode}}}
-\DoxyCodeLine{00031\ \{}
-\DoxyCodeLine{00032\ }
-\DoxyCodeLine{00037\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgnode_1_1Graph_a9d5756eced83d05fd73f79f73a9f1317}{Graph}}\ :\ \textcolor{keyword}{public}\ std::enable\_shared\_from\_this<Graph>}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <functional>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <future>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <map>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <memory>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <unordered\_set>}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{event_8hpp}{gnode/event.hpp}}"{}}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{link_8hpp}{gnode/link.hpp}}"{}}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{node_8hpp}{gnode/node.hpp}}"{}}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{point_8hpp}{gnode/point.hpp}}"{}}}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegnode}{gnode}}}
+\DoxyCodeLine{00030\ \{}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgnode_1_1ThreadPool}{ThreadPool}};\ \textcolor{comment}{//\ forward}}
+\DoxyCodeLine{00033\ }
+\DoxyCodeLine{00037\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structgnode_1_1ExecuteOptions}{ExecuteOptions}}}
 \DoxyCodeLine{00038\ \{}
-\DoxyCodeLine{00039\ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgnode_1_1Graph_a3a8c510396b6557a47632724be147946}{GraphWorker}};}
-\DoxyCodeLine{00040\ }
-\DoxyCodeLine{00041\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00045\ \ \ \mbox{\hyperlink{classgnode_1_1Graph_a9d5756eced83d05fd73f79f73a9f1317}{Graph}}()\ =\ \textcolor{keywordflow}{default};}
-\DoxyCodeLine{00046\ }
-\DoxyCodeLine{00052\ \ \ \mbox{\hyperlink{classgnode_1_1Graph_a7e9adbde847e933237163a5c87c009b3}{Graph}}(\textcolor{keyword}{const}\ std::string\ \&\textcolor{keywordtype}{id})\ :\ \mbox{\hyperlink{classgnode_1_1Graph_a2dcc4d5e3f8ba7f5ecadfb92f2c36e34}{id}}(\mbox{\hyperlink{classgnode_1_1Graph_a2dcc4d5e3f8ba7f5ecadfb92f2c36e34}{id}})\ \{\}}
-\DoxyCodeLine{00053\ }
-\DoxyCodeLine{00057\ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgnode_1_1Graph_a09a01ba66ffd2cc0128b9b4e57304c4d}{\string~Graph}}()\ =\ \textcolor{keywordflow}{default};}
-\DoxyCodeLine{00058\ }
-\DoxyCodeLine{00066\ \ \ \textcolor{keyword}{virtual}\ std::string\ \mbox{\hyperlink{classgnode_1_1Graph_aa949bad2fee1433256192a4512de3295}{add\_node}}(\textcolor{keyword}{const}\ std::shared\_ptr<Node>\ \&p\_node,}
-\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \ \ \ \ \ \ \ \ \ \ \&\textcolor{keywordtype}{id}\ =\ \textcolor{stringliteral}{"{}"{}});}
-\DoxyCodeLine{00068\ }
-\DoxyCodeLine{00077\ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ U,\ \textcolor{keyword}{typename}...\ Args>\ std::string\ \mbox{\hyperlink{classgnode_1_1Graph_a0a379fb0b88f17bf42637fd5cb67ba7f}{add\_node}}(Args...\ args)}
-\DoxyCodeLine{00078\ \ \ \{}
-\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Graph_aa949bad2fee1433256192a4512de3295}{add\_node}}(std::make\_shared<U>(args...));}
-\DoxyCodeLine{00080\ \ \ \}}
-\DoxyCodeLine{00081\ }
-\DoxyCodeLine{00085\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a493284fd4309bf2e8993c6c040089210}{clear}}();}
-\DoxyCodeLine{00086\ }
-\DoxyCodeLine{00093\ \ \ std::vector<Point>\ \mbox{\hyperlink{classgnode_1_1Graph_a3b72024b0ab9a48dbb1557a6aea963bf}{compute\_graph\_layout\_sugiyama}}();}
-\DoxyCodeLine{00094\ }
-\DoxyCodeLine{00100\ \ \ std::string\ \mbox{\hyperlink{classgnode_1_1Graph_a6d416e8a1728e1b85d2eef3f6c658a1d}{get\_id}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Graph_a2dcc4d5e3f8ba7f5ecadfb92f2c36e34}{id}};\ \};}
-\DoxyCodeLine{00101\ }
-\DoxyCodeLine{00112\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_a04a236017638d460d551ed5955c9751b}{new\_link}}(\textcolor{keyword}{const}\ std::string\ \&from,}
-\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port\_from,}
-\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&to,}
-\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port\_to);}
-\DoxyCodeLine{00116\ }
-\DoxyCodeLine{00127\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_ad049a7ce59b6c17bb9b12bf4ce468094}{new\_link}}(\textcolor{keyword}{const}\ std::string\ \&from,}
-\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&port\_label\_from,}
-\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&to,}
-\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&port\_label\_to);}
-\DoxyCodeLine{00131\ }
-\DoxyCodeLine{00142\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_a6b49a9e91b7cbe30ca9bf48901ae1667}{remove\_link}}(\textcolor{keyword}{const}\ std::string\ \&from,}
-\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port\_from,}
-\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&to,}
-\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port\_to);}
-\DoxyCodeLine{00146\ }
-\DoxyCodeLine{00157\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_a9694658e81d6c9651e15f58fa89400a8}{remove\_link}}(\textcolor{keyword}{const}\ std::string\ \&from,}
-\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&port\_label\_from,}
-\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&to,}
-\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&port\_label\_to);}
-\DoxyCodeLine{00161\ }
-\DoxyCodeLine{00165\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a67d05635d6632c622d7b1b80eb142331}{remove\_orphan\_links}}();}
-\DoxyCodeLine{00166\ }
-\DoxyCodeLine{00173\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a9abff3825a189c650b83c47cff73ff33}{export\_to\_graphviz}}(\textcolor{keyword}{const}\ std::string\ \&fname\ =\ \textcolor{stringliteral}{"{}export.dot"{}},}
-\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&graph\_label\ =\ \textcolor{stringliteral}{"{}graph"{}});}
-\DoxyCodeLine{00175\ }
-\DoxyCodeLine{00182\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a326a8ba323933a56fc37b1dd0f01da47}{export\_to\_mermaid}}(\textcolor{keyword}{const}\ std::string\ \&fname\ =\ \textcolor{stringliteral}{"{}export.mmd"{}},}
-\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&graph\_label\ =\ \textcolor{stringliteral}{"{}graph"{}});}
-\DoxyCodeLine{00184\ }
-\DoxyCodeLine{00191\ \ \ std::map<std::string,\ std::vector<std::string>>\ \mbox{\hyperlink{classgnode_1_1Graph_ad99380c3209128fd0b9ff0231c378ef3}{get\_connectivity\_downstream}}()}
-\DoxyCodeLine{00192\ \ \ \ \ \ \ \textcolor{keyword}{const};}
-\DoxyCodeLine{00193\ }
-\DoxyCodeLine{00199\ \ \ std::vector<std::string>\ \mbox{\hyperlink{classgnode_1_1Graph_a318491819750d116a280d0024b40799a}{get\_connectivity\_downstream}}(}
-\DoxyCodeLine{00200\ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&node\_id)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00201\ }
-\DoxyCodeLine{00208\ \ \ std::map<std::string,\ std::vector<std::string>>\ \mbox{\hyperlink{classgnode_1_1Graph_abd7c3e273a80cda765e94205b6825273}{get\_connectivity\_upstream}}()}
-\DoxyCodeLine{00209\ \ \ \ \ \ \ \textcolor{keyword}{const};}
-\DoxyCodeLine{00210\ }
-\DoxyCodeLine{00216\ \ \ std::vector<std::string>\ \mbox{\hyperlink{classgnode_1_1Graph_ad28ca6b8ca33aa670fafbab4fe90a01a}{get\_connectivity\_upstream}}(}
-\DoxyCodeLine{00217\ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&node\_id)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00218\ }
-\DoxyCodeLine{00224\ \ \ \mbox{\hyperlink{graph_8hpp_a91ad9478d81a7aaf2593e8d9c3d06a14}{uint}}\ \mbox{\hyperlink{classgnode_1_1Graph_a287f22f5e9d40464a9949ece2c3feab7}{get\_id\_count}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Graph_a3bf5b371263e4debf0c53f9f389d70b9}{id\_count}};\ \}}
+\DoxyCodeLine{00041\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{structgnode_1_1ExecuteOptions_ac8764a50789f08ede312b1412628dd19}{num\_threads}}\ =\ 0;}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00044\ \ \ std::function<bool(\textcolor{keyword}{const}\ std::string\ \&node\_id)>\ \mbox{\hyperlink{structgnode_1_1ExecuteOptions_a92675d644c6f064a00a111add424e9b1}{cancel\_callback}}\ =\ \{\};}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00048\ \ \ std::function<bool()>\ \mbox{\hyperlink{structgnode_1_1ExecuteOptions_a70540187a9b93594d335a2f8bdf53e3e}{is\_cancelled}}\ =\ \{\};}
+\DoxyCodeLine{00049\ }
+\DoxyCodeLine{00051\ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool}{ThreadPool}}\ *\mbox{\hyperlink{structgnode_1_1ExecuteOptions_ab4cec09041c546101254e318f466fe1e}{p\_pool}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00052\ }
+\DoxyCodeLine{00054\ \ \ std::function<void()>\ \mbox{\hyperlink{structgnode_1_1ExecuteOptions_a6d05507a8b99050572220d0276b6b04c}{thread\_setup}}\ =\ \{\};}
+\DoxyCodeLine{00055\ \};}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00061\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgnode_1_1Graph_a9d5756eced83d05fd73f79f73a9f1317}{Graph}}\ :\ \textcolor{keyword}{public}\ std::enable\_shared\_from\_this<Graph>}
+\DoxyCodeLine{00062\ \{}
+\DoxyCodeLine{00063\ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgnode_1_1Graph_a3a8c510396b6557a47632724be147946}{GraphWorker}};}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00069\ \ \ \mbox{\hyperlink{classgnode_1_1Graph_a9d5756eced83d05fd73f79f73a9f1317}{Graph}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00076\ \ \ \mbox{\hyperlink{classgnode_1_1Graph_a7e9adbde847e933237163a5c87c009b3}{Graph}}(\textcolor{keyword}{const}\ std::string\ \&\textcolor{keywordtype}{id})\ :\ \mbox{\hyperlink{classgnode_1_1Graph_a2dcc4d5e3f8ba7f5ecadfb92f2c36e34}{id}}(\mbox{\hyperlink{classgnode_1_1Graph_a2dcc4d5e3f8ba7f5ecadfb92f2c36e34}{id}})\ \{\}}
+\DoxyCodeLine{00077\ }
+\DoxyCodeLine{00081\ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgnode_1_1Graph_a09a01ba66ffd2cc0128b9b4e57304c4d}{\string~Graph}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00090\ \ \ \textcolor{keyword}{virtual}\ std::string\ \mbox{\hyperlink{classgnode_1_1Graph_aa949bad2fee1433256192a4512de3295}{add\_node}}(\textcolor{keyword}{const}\ std::shared\_ptr<Node>\ \&p\_node,}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \ \ \ \ \ \ \ \ \ \ \&\textcolor{keywordtype}{id}\ =\ \textcolor{stringliteral}{"{}"{}});}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00101\ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ U,\ \textcolor{keyword}{typename}...\ Args>\ std::string\ \mbox{\hyperlink{classgnode_1_1Graph_a0a379fb0b88f17bf42637fd5cb67ba7f}{add\_node}}(Args...\ args)}
+\DoxyCodeLine{00102\ \ \ \{}
+\DoxyCodeLine{00103\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Graph_aa949bad2fee1433256192a4512de3295}{add\_node}}(std::make\_shared<U>(args...));}
+\DoxyCodeLine{00104\ \ \ \}}
+\DoxyCodeLine{00105\ }
+\DoxyCodeLine{00109\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a493284fd4309bf2e8993c6c040089210}{clear}}();}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00117\ \ \ std::vector<Point>\ \mbox{\hyperlink{classgnode_1_1Graph_a3b72024b0ab9a48dbb1557a6aea963bf}{compute\_graph\_layout\_sugiyama}}();}
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00124\ \ \ std::string\ \mbox{\hyperlink{classgnode_1_1Graph_a6d416e8a1728e1b85d2eef3f6c658a1d}{get\_id}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Graph_a2dcc4d5e3f8ba7f5ecadfb92f2c36e34}{id}};\ \};}
+\DoxyCodeLine{00125\ }
+\DoxyCodeLine{00136\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_a04a236017638d460d551ed5955c9751b}{new\_link}}(\textcolor{keyword}{const}\ std::string\ \&from,}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port\_from,}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&to,}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port\_to);}
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00151\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_ad049a7ce59b6c17bb9b12bf4ce468094}{new\_link}}(\textcolor{keyword}{const}\ std::string\ \&from,}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&port\_label\_from,}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&to,}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&port\_label\_to);}
+\DoxyCodeLine{00155\ }
+\DoxyCodeLine{00166\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_a6b49a9e91b7cbe30ca9bf48901ae1667}{remove\_link}}(\textcolor{keyword}{const}\ std::string\ \&from,}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port\_from,}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&to,}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port\_to);}
+\DoxyCodeLine{00170\ }
+\DoxyCodeLine{00181\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_a9694658e81d6c9651e15f58fa89400a8}{remove\_link}}(\textcolor{keyword}{const}\ std::string\ \&from,}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&port\_label\_from,}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&to,}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&port\_label\_to);}
+\DoxyCodeLine{00185\ }
+\DoxyCodeLine{00189\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a67d05635d6632c622d7b1b80eb142331}{remove\_orphan\_links}}();}
+\DoxyCodeLine{00190\ }
+\DoxyCodeLine{00197\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a9abff3825a189c650b83c47cff73ff33}{export\_to\_graphviz}}(\textcolor{keyword}{const}\ std::string\ \&fname\ =\ \textcolor{stringliteral}{"{}export.dot"{}},}
+\DoxyCodeLine{00198\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&graph\_label\ =\ \textcolor{stringliteral}{"{}graph"{}});}
+\DoxyCodeLine{00199\ }
+\DoxyCodeLine{00206\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a326a8ba323933a56fc37b1dd0f01da47}{export\_to\_mermaid}}(\textcolor{keyword}{const}\ std::string\ \&fname\ =\ \textcolor{stringliteral}{"{}export.mmd"{}},}
+\DoxyCodeLine{00207\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&graph\_label\ =\ \textcolor{stringliteral}{"{}graph"{}});}
+\DoxyCodeLine{00208\ }
+\DoxyCodeLine{00215\ \ \ std::map<std::string,\ std::vector<std::string>>\ \mbox{\hyperlink{classgnode_1_1Graph_ad99380c3209128fd0b9ff0231c378ef3}{get\_connectivity\_downstream}}()}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \textcolor{keyword}{const};}
+\DoxyCodeLine{00217\ }
+\DoxyCodeLine{00223\ \ \ std::vector<std::string>\ \mbox{\hyperlink{classgnode_1_1Graph_a318491819750d116a280d0024b40799a}{get\_connectivity\_downstream}}(}
+\DoxyCodeLine{00224\ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&node\_id)\ \textcolor{keyword}{const};}
 \DoxyCodeLine{00225\ }
-\DoxyCodeLine{00226\ \ \ \mbox{\hyperlink{graph_8hpp_a91ad9478d81a7aaf2593e8d9c3d06a14}{uint}}\ *\mbox{\hyperlink{classgnode_1_1Graph_a22c1c44fb8515712ba23cb5e40f50525}{get\_id\_count\_ref}}()\ \{\ \textcolor{keywordflow}{return}\ \&this-\/>\mbox{\hyperlink{classgnode_1_1Graph_a3bf5b371263e4debf0c53f9f389d70b9}{id\_count}};\ \}}
-\DoxyCodeLine{00227\ }
-\DoxyCodeLine{00233\ \ \ \textcolor{keyword}{const}\ std::vector<Link>\ \&\mbox{\hyperlink{classgnode_1_1Graph_a8d009b6c0567c919756e622d5301a272}{get\_links}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Graph_a1b1d5550849d281c7001e5fdedb9b6e4}{links}};\ \}}
+\DoxyCodeLine{00232\ \ \ std::map<std::string,\ std::vector<std::string>>\ \mbox{\hyperlink{classgnode_1_1Graph_abd7c3e273a80cda765e94205b6825273}{get\_connectivity\_upstream}}()}
+\DoxyCodeLine{00233\ \ \ \ \ \ \ \textcolor{keyword}{const};}
 \DoxyCodeLine{00234\ }
-\DoxyCodeLine{00247\ \ \ std::vector<LinkView>\ \mbox{\hyperlink{classgnode_1_1Graph_a06f10897b0d1987ba7180a6af14aa6dd}{get\_link\_views}}(\textcolor{keyword}{const}\ std::string\ \&node\_id)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00248\ }
-\DoxyCodeLine{00253\ \ \ \mbox{\hyperlink{classgnode_1_1Node}{Node}}\ *\mbox{\hyperlink{classgnode_1_1Graph_a4e4bc8005fd12bbaf098195646a26104}{get\_node}}(\textcolor{keyword}{const}\ std::string\ \&node\_id)\textcolor{keyword}{\ const}}
-\DoxyCodeLine{00254\ \textcolor{keyword}{\ \ }\{}
-\DoxyCodeLine{00255\ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ \mbox{\hyperlink{classgnode_1_1Graph_a5226972d60609aa3068a4cdac7a611cc}{nodes}}.find(node\_id);}
-\DoxyCodeLine{00256\ \ \ \ \ \textcolor{keywordflow}{return}\ (it\ !=\ \mbox{\hyperlink{classgnode_1_1Graph_a5226972d60609aa3068a4cdac7a611cc}{nodes}}.end())\ ?\ it-\/>second.get()\ :\ \textcolor{keyword}{nullptr};}
-\DoxyCodeLine{00257\ \ \ \}}
-\DoxyCodeLine{00258\ }
-\DoxyCodeLine{00268\ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T\ =\ Node>}
-\DoxyCodeLine{00269\ \ \ T\ *\mbox{\hyperlink{classgnode_1_1Graph_abc8dbe305fa98e66d8d68a4eef03d8e4}{get\_node\_ref\_by\_id}}(\textcolor{keyword}{const}\ std::string\ \&node\_id)\textcolor{keyword}{\ const}}
-\DoxyCodeLine{00270\ \textcolor{keyword}{\ \ }\{}
-\DoxyCodeLine{00271\ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ \mbox{\hyperlink{classgnode_1_1Graph_a5226972d60609aa3068a4cdac7a611cc}{nodes}}.find(node\_id);}
-\DoxyCodeLine{00272\ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ ==\ \mbox{\hyperlink{classgnode_1_1Graph_a5226972d60609aa3068a4cdac7a611cc}{nodes}}.end())\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{nullptr};}
-\DoxyCodeLine{00273\ }
-\DoxyCodeLine{00274\ \ \ \ \ T\ *ptr\ =\ \textcolor{keyword}{dynamic\_cast<}T\ *\textcolor{keyword}{>}(it-\/>second.get());}
-\DoxyCodeLine{00275\ \ \ \ \ \textcolor{keywordflow}{if}\ (!ptr)}
-\DoxyCodeLine{00276\ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}Failed\ to\ cast\ node\ with\ ID:\ "{}}\ +\ node\_id\ +}
-\DoxyCodeLine{00277\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}\ to\ the\ specified\ type."{}});}
-\DoxyCodeLine{00278\ }
-\DoxyCodeLine{00279\ \ \ \ \ \textcolor{keywordflow}{return}\ ptr;}
-\DoxyCodeLine{00280\ \ \ \}}
-\DoxyCodeLine{00281\ }
-\DoxyCodeLine{00287\ \ \ \textcolor{keyword}{const}\ std::map<std::string,\ std::shared\_ptr<Node>>\ \&\mbox{\hyperlink{classgnode_1_1Graph_aa021388dff616ad1bbbaec49da2048c5}{get\_nodes}}()}
-\DoxyCodeLine{00288\ \ \ \{}
-\DoxyCodeLine{00289\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Graph_a5226972d60609aa3068a4cdac7a611cc}{nodes}};}
-\DoxyCodeLine{00290\ \ \ \}}
-\DoxyCodeLine{00291\ }
-\DoxyCodeLine{00293\ \ \ std::vector<std::string>\ \mbox{\hyperlink{classgnode_1_1Graph_a654f078aa0282c8580d855f3990fe94d}{get\_nodes\_to\_update}}(}
-\DoxyCodeLine{00294\ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::vector<std::string>\ \&node\_ids);}
-\DoxyCodeLine{00295\ }
-\DoxyCodeLine{00296\ \ \ std::vector<std::string>\ \mbox{\hyperlink{classgnode_1_1Graph_a3f645009a273a3e6cf948ba971786b48}{get\_nodes\_to\_update}}(\textcolor{keyword}{const}\ std::string\ \&node\_id);}
-\DoxyCodeLine{00297\ }
-\DoxyCodeLine{00317\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_a446d54e7429fd4e8250be625aa98d0e2}{has\_cycle}}()\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00318\ }
-\DoxyCodeLine{00326\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_a49f904ceace75a70d58f8047a71c8cb2}{is\_node\_id\_available}}(\textcolor{keyword}{const}\ std::string\ \&node\_id);}
-\DoxyCodeLine{00327\ }
-\DoxyCodeLine{00341\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_acc097cff980d014a25b7cc0cd4f06a4e}{is\_reachable}}(\textcolor{keyword}{const}\ std::string\ \ \ \ \ \ \ \ \ \ \ \ \ \ \&start,}
-\DoxyCodeLine{00342\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \ \ \ \ \ \ \ \ \ \ \ \ \ \&target,}
-\DoxyCodeLine{00343\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unordered\_set<std::string>\ visited\ =\ \{\})\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00344\ }
-\DoxyCodeLine{00351\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a8e9e53b7b9d9b972a55f1e248ca7d4ac}{post\_update}}()\ \{\}}
-\DoxyCodeLine{00352\ }
-\DoxyCodeLine{00356\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a31d979ddee434a4ff4b21d6c5dccfb0e}{print}}();}
-\DoxyCodeLine{00357\ }
-\DoxyCodeLine{00363\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a50fd9fc67f99cce1dfbb7860a880c255}{remove\_node}}(\textcolor{keyword}{const}\ std::string\ \&\textcolor{keywordtype}{id});}
-\DoxyCodeLine{00364\ }
-\DoxyCodeLine{00370\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a1265ce7c6cfcf3ded45e7be3a52a33d4}{set\_id}}(\textcolor{keyword}{const}\ std::string\ \&new\_id)\ \{\ this-\/>\textcolor{keywordtype}{id}\ =\ new\_id;\ \};}
-\DoxyCodeLine{00371\ }
-\DoxyCodeLine{00377\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_ae5cc97cc65c4db92ceae28d3e5228d3b}{set\_id\_count}}(\mbox{\hyperlink{graph_8hpp_a91ad9478d81a7aaf2593e8d9c3d06a14}{uint}}\ new\_id\_count)\ \{\ this-\/>\mbox{\hyperlink{classgnode_1_1Graph_a3bf5b371263e4debf0c53f9f389d70b9}{id\_count}}\ =\ new\_id\_count;\ \}}
-\DoxyCodeLine{00378\ }
-\DoxyCodeLine{00387\ \ \ \mbox{\hyperlink{classgnode_1_1Event}{Event<const\ std::string\ \&,\ const\ std::vector<std::string>}}\ \&,\ \textcolor{keywordtype}{bool}>}
-\DoxyCodeLine{00388\ \ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1Graph_a552fd8d5cc5e12035670deefd7de6f05}{graph\_progress\_event}};}
-\DoxyCodeLine{00389\ }
-\DoxyCodeLine{00398\ \ \ std::function<bool(\textcolor{keyword}{const}\ std::string\ \&node\_id)>\ \mbox{\hyperlink{classgnode_1_1Graph_a9aba67c8c255de6d998a2de71d9eade4}{cancel\_update\_callback}};}
+\DoxyCodeLine{00240\ \ \ std::vector<std::string>\ \mbox{\hyperlink{classgnode_1_1Graph_ad28ca6b8ca33aa670fafbab4fe90a01a}{get\_connectivity\_upstream}}(}
+\DoxyCodeLine{00241\ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&node\_id)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00242\ }
+\DoxyCodeLine{00248\ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgnode_1_1Graph_a5ac468d24eab71e1f8e2e3ad69d58e96}{get\_id\_count}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Graph_acaf83f67bd764f9ddf81ca509becde83}{id\_count}};\ \}}
+\DoxyCodeLine{00249\ }
+\DoxyCodeLine{00250\ \ \ [[deprecated(\textcolor{stringliteral}{"{}Use\ get\_id\_count()\ /\ set\_id\_count()"{}})]]}
+\DoxyCodeLine{00251\ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ *\mbox{\hyperlink{classgnode_1_1Graph_aa80969581a8d58ad7bde207d92f72fb9}{get\_id\_count\_ref}}()}
+\DoxyCodeLine{00252\ \ \ \{}
+\DoxyCodeLine{00253\ \ \ \ \ \textcolor{keywordflow}{return}\ \&this-\/>\mbox{\hyperlink{classgnode_1_1Graph_acaf83f67bd764f9ddf81ca509becde83}{id\_count}};}
+\DoxyCodeLine{00254\ \ \ \}}
+\DoxyCodeLine{00255\ }
+\DoxyCodeLine{00261\ \ \ \textcolor{keyword}{const}\ std::vector<Link>\ \&\mbox{\hyperlink{classgnode_1_1Graph_a8d009b6c0567c919756e622d5301a272}{get\_links}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Graph_a1b1d5550849d281c7001e5fdedb9b6e4}{links}};\ \}}
+\DoxyCodeLine{00262\ }
+\DoxyCodeLine{00275\ \ \ std::vector<LinkView>\ \mbox{\hyperlink{classgnode_1_1Graph_a06f10897b0d1987ba7180a6af14aa6dd}{get\_link\_views}}(\textcolor{keyword}{const}\ std::string\ \&node\_id)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00276\ }
+\DoxyCodeLine{00281\ \ \ \mbox{\hyperlink{classgnode_1_1Node}{Node}}\ *\mbox{\hyperlink{classgnode_1_1Graph_a4e4bc8005fd12bbaf098195646a26104}{get\_node}}(\textcolor{keyword}{const}\ std::string\ \&node\_id)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00282\ \textcolor{keyword}{\ \ }\{}
+\DoxyCodeLine{00283\ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ \mbox{\hyperlink{classgnode_1_1Graph_a5226972d60609aa3068a4cdac7a611cc}{nodes}}.find(node\_id);}
+\DoxyCodeLine{00284\ \ \ \ \ \textcolor{keywordflow}{return}\ (it\ !=\ \mbox{\hyperlink{classgnode_1_1Graph_a5226972d60609aa3068a4cdac7a611cc}{nodes}}.end())\ ?\ it-\/>second.get()\ :\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00285\ \ \ \}}
+\DoxyCodeLine{00286\ }
+\DoxyCodeLine{00296\ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T\ =\ Node>}
+\DoxyCodeLine{00297\ \ \ T\ *\mbox{\hyperlink{classgnode_1_1Graph_abc8dbe305fa98e66d8d68a4eef03d8e4}{get\_node\_ref\_by\_id}}(\textcolor{keyword}{const}\ std::string\ \&node\_id)\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00298\ \textcolor{keyword}{\ \ }\{}
+\DoxyCodeLine{00299\ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ \mbox{\hyperlink{classgnode_1_1Graph_a5226972d60609aa3068a4cdac7a611cc}{nodes}}.find(node\_id);}
+\DoxyCodeLine{00300\ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ ==\ \mbox{\hyperlink{classgnode_1_1Graph_a5226972d60609aa3068a4cdac7a611cc}{nodes}}.end())\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00301\ }
+\DoxyCodeLine{00302\ \ \ \ \ T\ *ptr\ =\ \textcolor{keyword}{dynamic\_cast<}T\ *\textcolor{keyword}{>}(it-\/>second.get());}
+\DoxyCodeLine{00303\ \ \ \ \ \textcolor{keywordflow}{if}\ (!ptr)}
+\DoxyCodeLine{00304\ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}Failed\ to\ cast\ node\ with\ ID:\ "{}}\ +\ node\_id\ +}
+\DoxyCodeLine{00305\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}\ to\ the\ specified\ type."{}});}
+\DoxyCodeLine{00306\ }
+\DoxyCodeLine{00307\ \ \ \ \ \textcolor{keywordflow}{return}\ ptr;}
+\DoxyCodeLine{00308\ \ \ \}}
+\DoxyCodeLine{00309\ }
+\DoxyCodeLine{00315\ \ \ \textcolor{keyword}{const}\ std::map<std::string,\ std::shared\_ptr<Node>>\ \&\mbox{\hyperlink{classgnode_1_1Graph_a5b9ce5de1e6b77857b984940b3f218e9}{get\_nodes}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00316\ \textcolor{keyword}{\ \ }\{}
+\DoxyCodeLine{00317\ \ \ \ \ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Graph_a5226972d60609aa3068a4cdac7a611cc}{nodes}};}
+\DoxyCodeLine{00318\ \ \ \}}
+\DoxyCodeLine{00319\ }
+\DoxyCodeLine{00321\ \ \ std::vector<std::string>\ \mbox{\hyperlink{classgnode_1_1Graph_a8f38b571c37dcb550742fcad007ff5ed}{get\_nodes\_to\_update}}(}
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::vector<std::string>\ \&node\_ids)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00323\ }
+\DoxyCodeLine{00324\ \ \ std::vector<std::string>\ \mbox{\hyperlink{classgnode_1_1Graph_a372328039d61e29b1567bb19cd0cd6a2}{get\_nodes\_to\_update}}(}
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \&node\_id)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00326\ }
+\DoxyCodeLine{00346\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_a446d54e7429fd4e8250be625aa98d0e2}{has\_cycle}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00347\ }
+\DoxyCodeLine{00355\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_a4c70eb369b696135d59263f08e4b22ff}{is\_node\_id\_available}}(\textcolor{keyword}{const}\ std::string\ \&node\_id)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00356\ }
+\DoxyCodeLine{00370\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1Graph_acc097cff980d014a25b7cc0cd4f06a4e}{is\_reachable}}(\textcolor{keyword}{const}\ std::string\ \ \ \ \ \ \ \ \ \ \ \ \ \ \&start,}
+\DoxyCodeLine{00371\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::string\ \ \ \ \ \ \ \ \ \ \ \ \ \ \&target,}
+\DoxyCodeLine{00372\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unordered\_set<std::string>\ visited\ =\ \{\})\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00373\ }
+\DoxyCodeLine{00380\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a8e9e53b7b9d9b972a55f1e248ca7d4ac}{post\_update}}()\ \{\}}
+\DoxyCodeLine{00381\ }
+\DoxyCodeLine{00386\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a778175da1af0f6603473491e78c28ac8}{on\_node\_port\_removed}}(\textcolor{keyword}{const}\ std::string\ \&node\_id,\ \textcolor{keywordtype}{int}\ port\_index);}
+\DoxyCodeLine{00387\ }
+\DoxyCodeLine{00391\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_aa5e2de959eaceb2f0cb90027fa84531f}{print}}()\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00392\ }
+\DoxyCodeLine{00398\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a50fd9fc67f99cce1dfbb7860a880c255}{remove\_node}}(\textcolor{keyword}{const}\ std::string\ \&\textcolor{keywordtype}{id});}
 \DoxyCodeLine{00399\ }
-\DoxyCodeLine{00403\ \ \ std::function<void()>\ \mbox{\hyperlink{classgnode_1_1Graph_af2749f879d84f8eace05ad3a8cdd72d3}{update\_finished}};}
-\DoxyCodeLine{00404\ }
-\DoxyCodeLine{00406\ \ \ std::vector<std::string>\ \mbox{\hyperlink{classgnode_1_1Graph_ad2494bad4848457bebe27132d55f4b94}{topological\_sort}}(}
-\DoxyCodeLine{00407\ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::vector<std::string>\ \&dirty\_node\_ids)\ \textcolor{keyword}{const};}
-\DoxyCodeLine{00408\ }
-\DoxyCodeLine{00415\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a0c918aba38c03de51fe09ad40be0abb7}{update}}();}
+\DoxyCodeLine{00405\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a1265ce7c6cfcf3ded45e7be3a52a33d4}{set\_id}}(\textcolor{keyword}{const}\ std::string\ \&new\_id)\ \{\ this-\/>\textcolor{keywordtype}{id}\ =\ new\_id;\ \};}
+\DoxyCodeLine{00406\ }
+\DoxyCodeLine{00412\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a57d4b6383a335c73380743261d6eae31}{set\_id\_count}}(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ new\_id\_count)}
+\DoxyCodeLine{00413\ \ \ \{}
+\DoxyCodeLine{00414\ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1Graph_acaf83f67bd764f9ddf81ca509becde83}{id\_count}}\ =\ new\_id\_count;}
+\DoxyCodeLine{00415\ \ \ \}}
 \DoxyCodeLine{00416\ }
-\DoxyCodeLine{00422\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_ad3626823555470989572329cb4a1a5eb}{update}}(\textcolor{keyword}{const}\ std::string\ \&node\_id);}
-\DoxyCodeLine{00423\ }
-\DoxyCodeLine{00429\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a5ca59add6ada27ab7669763add345b69}{update}}(\textcolor{keyword}{const}\ std::vector<std::string>\ \&node\_ids);}
+\DoxyCodeLine{00428\ \ \ \mbox{\hyperlink{classgnode_1_1Event}{Event<const\ std::string\ \&,\ const\ std::vector<std::string>}}\ \&,\ \textcolor{keywordtype}{bool}>}
+\DoxyCodeLine{00429\ \ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1Graph_a552fd8d5cc5e12035670deefd7de6f05}{graph\_progress\_event}};}
 \DoxyCodeLine{00430\ }
-\DoxyCodeLine{00444\ \ \ \textcolor{keyword}{virtual}\ std::future<void>\ \mbox{\hyperlink{classgnode_1_1Graph_ab05a13b9145abc6c62301989a151b196}{update\_async}}(\textcolor{keywordtype}{size\_t}\ num\_threads\ =\ 0);}
+\DoxyCodeLine{00439\ \ \ std::function<bool(\textcolor{keyword}{const}\ std::string\ \&node\_id)>\ \mbox{\hyperlink{classgnode_1_1Graph_a9aba67c8c255de6d998a2de71d9eade4}{cancel\_update\_callback}};}
+\DoxyCodeLine{00440\ }
+\DoxyCodeLine{00444\ \ \ std::function<void()>\ \mbox{\hyperlink{classgnode_1_1Graph_af2749f879d84f8eace05ad3a8cdd72d3}{update\_finished}};}
 \DoxyCodeLine{00445\ }
-\DoxyCodeLine{00459\ \ \ \textcolor{keyword}{virtual}\ std::future<void>\ \mbox{\hyperlink{classgnode_1_1Graph_a285319360f22ebdb8bb4205e2514dc43}{update\_async}}(}
-\DoxyCodeLine{00460\ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::vector<std::string>\ \&node\_ids,}
-\DoxyCodeLine{00461\ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ num\_threads\ =\ 0);}
-\DoxyCodeLine{00462\ }
-\DoxyCodeLine{00476\ \ \ \textcolor{keyword}{virtual}\ std::future<void>\ \mbox{\hyperlink{classgnode_1_1Graph_adb7e213030f50f3177e2a68b76d22f99}{update\_async}}(\textcolor{keyword}{const}\ std::string\ \&node\_id,}
-\DoxyCodeLine{00477\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ \ \ \ \ \ \ \ \ \ \ \ \ num\_threads\ =\ 0);}
-\DoxyCodeLine{00478\ }
-\DoxyCodeLine{00479\ \textcolor{keyword}{protected}:}
-\DoxyCodeLine{00487\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_ac05348aaf9e9d0f29e0e97f6d5d7578e}{execute\_parallel}}(\textcolor{keyword}{const}\ std::vector<std::string>\ \&dirty\_node\_ids,}
-\DoxyCodeLine{00488\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ num\_threads\ =\ 0);}
-\DoxyCodeLine{00492\ \ \ std::map<std::string,\ std::shared\_ptr<Node>>\ \mbox{\hyperlink{classgnode_1_1Graph_a5226972d60609aa3068a4cdac7a611cc}{nodes}};}
-\DoxyCodeLine{00493\ }
-\DoxyCodeLine{00497\ \ \ std::vector<Link>\ \mbox{\hyperlink{classgnode_1_1Graph_a1b1d5550849d281c7001e5fdedb9b6e4}{links}};}
-\DoxyCodeLine{00498\ }
-\DoxyCodeLine{00499\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00503\ \ \ \mbox{\hyperlink{graph_8hpp_a91ad9478d81a7aaf2593e8d9c3d06a14}{uint}}\ \mbox{\hyperlink{classgnode_1_1Graph_a3bf5b371263e4debf0c53f9f389d70b9}{id\_count}}\ =\ 0;}
-\DoxyCodeLine{00504\ }
-\DoxyCodeLine{00508\ \ \ std::string\ \textcolor{keywordtype}{id}\ =\ \textcolor{stringliteral}{"{}"{}};}
-\DoxyCodeLine{00509\ \};}
-\DoxyCodeLine{00510\ }
-\DoxyCodeLine{00511\ \textcolor{comment}{//\ helper}}
-\DoxyCodeLine{00512\ }
-\DoxyCodeLine{00513\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{namespacegnode_a2146300a69e85fafafd9f597220ca443}{contains}}(\textcolor{keyword}{const}\ std::vector<T>\ \&vec,\ \textcolor{keyword}{const}\ T\ \&value)}
-\DoxyCodeLine{00514\ \{}
-\DoxyCodeLine{00515\ \ \ \textcolor{keywordflow}{return}\ std::find(vec.begin(),\ vec.end(),\ value)\ !=\ vec.end();}
-\DoxyCodeLine{00516\ \}}
-\DoxyCodeLine{00517\ }
-\DoxyCodeLine{00518\ \}\ \textcolor{comment}{//\ namespace\ gnode}}
+\DoxyCodeLine{00447\ \ \ std::vector<std::string>\ \mbox{\hyperlink{classgnode_1_1Graph_ad2494bad4848457bebe27132d55f4b94}{topological\_sort}}(}
+\DoxyCodeLine{00448\ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::vector<std::string>\ \&dirty\_node\_ids)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00449\ }
+\DoxyCodeLine{00456\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a0c918aba38c03de51fe09ad40be0abb7}{update}}();}
+\DoxyCodeLine{00457\ }
+\DoxyCodeLine{00463\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_ad3626823555470989572329cb4a1a5eb}{update}}(\textcolor{keyword}{const}\ std::string\ \&node\_id);}
+\DoxyCodeLine{00464\ }
+\DoxyCodeLine{00470\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a5ca59add6ada27ab7669763add345b69}{update}}(\textcolor{keyword}{const}\ std::vector<std::string>\ \&node\_ids);}
+\DoxyCodeLine{00471\ }
+\DoxyCodeLine{00485\ \ \ \textcolor{keyword}{virtual}\ std::future<void>\ \mbox{\hyperlink{classgnode_1_1Graph_ab05a13b9145abc6c62301989a151b196}{update\_async}}(\textcolor{keywordtype}{size\_t}\ num\_threads\ =\ 0);}
+\DoxyCodeLine{00486\ }
+\DoxyCodeLine{00500\ \ \ \textcolor{keyword}{virtual}\ std::future<void>\ \mbox{\hyperlink{classgnode_1_1Graph_a285319360f22ebdb8bb4205e2514dc43}{update\_async}}(}
+\DoxyCodeLine{00501\ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::vector<std::string>\ \&node\_ids,}
+\DoxyCodeLine{00502\ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ num\_threads\ =\ 0);}
+\DoxyCodeLine{00503\ }
+\DoxyCodeLine{00517\ \ \ \textcolor{keyword}{virtual}\ std::future<void>\ \mbox{\hyperlink{classgnode_1_1Graph_adb7e213030f50f3177e2a68b76d22f99}{update\_async}}(\textcolor{keyword}{const}\ std::string\ \&node\_id,}
+\DoxyCodeLine{00518\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ \ \ \ \ \ \ \ \ \ \ \ \ num\_threads\ =\ 0);}
+\DoxyCodeLine{00519\ }
+\DoxyCodeLine{00520\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00524\ \ \ std::vector<std::string>\ \mbox{\hyperlink{classgnode_1_1Graph_a974bcec61082ce72bb40b1831b086374}{plan\_update\_nodes}}(}
+\DoxyCodeLine{00525\ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::vector<std::string>\ \&node\_ids,}
+\DoxyCodeLine{00526\ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ all,}
+\DoxyCodeLine{00527\ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ throw\_on\_cycle)\ \textcolor{keyword}{const};}
+\DoxyCodeLine{00528\ }
+\DoxyCodeLine{00536\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_ac05348aaf9e9d0f29e0e97f6d5d7578e}{execute\_parallel}}(\textcolor{keyword}{const}\ std::vector<std::string>\ \&dirty\_node\_ids,}
+\DoxyCodeLine{00537\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{size\_t}\ num\_threads\ =\ 0);}
+\DoxyCodeLine{00538\ }
+\DoxyCodeLine{00543\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Graph_a3d955271b6db351e16a938f18da98f2d}{execute\_parallel}}(\textcolor{keyword}{const}\ std::vector<std::string>\ \&dirty\_node\_ids,}
+\DoxyCodeLine{00544\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structgnode_1_1ExecuteOptions}{ExecuteOptions}}\ \ \ \ \ \ \ \ \ \ \ \&options);}
+\DoxyCodeLine{00548\ \ \ std::map<std::string,\ std::shared\_ptr<Node>>\ \mbox{\hyperlink{classgnode_1_1Graph_a5226972d60609aa3068a4cdac7a611cc}{nodes}};}
+\DoxyCodeLine{00549\ }
+\DoxyCodeLine{00553\ \ \ std::vector<Link>\ \mbox{\hyperlink{classgnode_1_1Graph_a1b1d5550849d281c7001e5fdedb9b6e4}{links}};}
+\DoxyCodeLine{00554\ }
+\DoxyCodeLine{00555\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00559\ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classgnode_1_1Graph_acaf83f67bd764f9ddf81ca509becde83}{id\_count}}\ =\ 0;}
+\DoxyCodeLine{00560\ }
+\DoxyCodeLine{00564\ \ \ std::string\ \textcolor{keywordtype}{id}\ =\ \textcolor{stringliteral}{"{}"{}};}
+\DoxyCodeLine{00565\ \};}
+\DoxyCodeLine{00566\ }
+\DoxyCodeLine{00567\ \textcolor{comment}{//\ helper}}
+\DoxyCodeLine{00568\ }
+\DoxyCodeLine{00569\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{namespacegnode_a2146300a69e85fafafd9f597220ca443}{contains}}(\textcolor{keyword}{const}\ std::vector<T>\ \&vec,\ \textcolor{keyword}{const}\ T\ \&value)}
+\DoxyCodeLine{00570\ \{}
+\DoxyCodeLine{00571\ \ \ \textcolor{keywordflow}{return}\ std::find(vec.begin(),\ vec.end(),\ value)\ !=\ vec.end();}
+\DoxyCodeLine{00572\ \}}
+\DoxyCodeLine{00573\ }
+\DoxyCodeLine{00574\ \}\ \textcolor{comment}{//\ namespace\ gnode}}
 
 \end{DoxyCode}

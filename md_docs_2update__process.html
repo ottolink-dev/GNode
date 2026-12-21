@@ -105,9 +105,9 @@ $(function(){initNavTree('md_docs_2update__process.html','',''); });
 1. Sequential Update (<span class="tt">Graph::update</span>)</h1>
 <p>In sequential mode, <span class="tt">Graph::update()</span> executes synchronously on the calling thread:</p>
 <ol type="1">
-<li><b>Validation &amp; Ordering</b>: Validates requested node IDs and computes a topological order (<span class="tt">topological_sort</span> for full updates, or <span class="tt">get_nodes_to_update</span> for selective updates). Throws <span class="tt">std::runtime_error</span> if a cycle is detected.</li>
-<li><b>Sequential Evaluation</b>: Iterates through the sorted nodes one by one, checking <span class="tt">cancel_update_callback(nid)</span> before each <span class="tt">node-&gt;update()</span>.</li>
-<li><b>Completion</b>: Fires <span class="tt">graph-&gt;update_finished()</span> once all scheduled nodes complete.</li>
+<li><b>Validation &amp; Ordering</b>: Validates requested node IDs and computes a topological order (<span class="tt">topological_sort</span> for full updates, or <span class="tt">get_nodes_to_update</span> for selective updates). Cycle checking is informational in sequential mode (<span class="tt">has_cycle()</span>); cyclic nodes are omitted by Kahn's algorithm without throwing.</li>
+<li><b>Sequential Evaluation</b>: Iterates through the sorted nodes one by one, checking any active parent cancellation predicate (from <span class="tt">ExecuteOptions::is_cancelled</span>) and <span class="tt">cancel_update_callback(nid)</span> before each <span class="tt">node-&gt;update()</span>.</li>
+<li><b>Completion</b>: Calls <span class="tt">post_update()</span> once all scheduled nodes complete (when a non-empty selective plan ran, or after a full update).</li>
 </ol>
 <p><img src="diagrams/sequential_update.svg" alt="Sequential Update" style="pointer-events: none;" class="inline"/></p>
 <p><em>(Source: <a href="diagrams/sequential_update.mmd">sequential_update.mmd</a>)</em></p>
@@ -116,35 +116,38 @@ $(function(){initNavTree('md_docs_2update__process.html','',''); });
 2. Deferred Update with <span class="tt">GraphWorker</span></h1>
 <p><span class="tt">GraphWorker</span> (<span class="tt"><a class="el" href="graph__worker_8hpp.html" title="Background asynchronous graph update worker and job manager.">GNode/include/gnode/graph_worker.hpp</a></span>, <span class="tt">GNode/src/graph_worker.cpp</span>) orchestrates non-blocking, debounced background updates:</p>
 <ol type="1">
-<li><b>Request &amp; Coalescing</b>: <span class="tt">GraphWorker::request(graph, node_ids)</span> acquires <span class="tt">state_mutex</span>, coalesces dirty node IDs into the pending <span class="tt">Job</span> for that graph, and sets <span class="tt">cancelled = true</span> if that graph is currently mid-pass.</li>
-<li><b>Pre-Compute Snapshot</b>: On the caller thread, <span class="tt">start_next()</span> calls <span class="tt">on_pre_async_compute()</span> on all planned nodes before spawning the background <span class="tt">std::thread</span>.</li>
-<li><b>Background Execution &amp; Resumption</b>: The background thread runs <span class="tt">graph-&gt;execute_parallel(planned)</span>. When it finishes (or is cancelled), it posts <span class="tt">end_pass()</span> back to the caller thread via <span class="tt">post_to_caller</span>:<ul>
+<li><b>Request &amp; Coalescing</b>: <span class="tt">GraphWorker::request(graph, node_ids)</span> validates that <span class="tt">graph</span> is managed by <span class="tt">std::shared_ptr</span>, acquires <span class="tt">callback_state-&gt;mutex</span>, coalesces dirty node IDs into the pending <span class="tt">Job</span> for that graph, and sets <span class="tt">cancelled = true</span> if that graph is currently mid-pass.</li>
+<li><b>Pre-Compute Snapshot</b>: On the caller thread, <span class="tt">start_next()</span> plans nodes with cycle checking (<span class="tt">plan_update_nodes(..., throw_on_cycle=true)</span>) and calls <span class="tt">on_pre_async_compute()</span> on all planned nodes (rolling back snapshots if any hook throws) before spawning the coordinator <span class="tt">std::thread</span>.</li>
+<li><b>Background Execution &amp; Resumption</b>: The coordinator thread runs <span class="tt">graph-&gt;execute_parallel(planned, options)</span> using a persistent <span class="tt">ThreadPool</span> owned by <span class="tt">GraphWorker</span> and explicit <span class="tt">ExecuteOptions</span> (it does not mutate <span class="tt">graph-&gt;cancel_update_callback</span>). When it finishes (or is cancelled), it posts <span class="tt">end_pass()</span> back to the caller thread via <span class="tt">post_to_caller</span>:<ul>
 <li><b>Error</b>: Drops only the failing graph's queued jobs and invokes <span class="tt">failed(error)</span>.</li>
-<li><b>Preempted / Cancelled</b>: Calls <span class="tt">on_async_compute_cancelled()</span> on unstarted nodes and re-queues them with any newly requested nodes.</li>
+<li><b>Preempted / Cancelled</b>: Calls <span class="tt">on_async_compute_cancelled()</span> on unstarted nodes and re-queues them with any newly requested nodes at the back of the queue for fair multi-graph scheduling.</li>
 <li><b>Completed</b>: Fires <span class="tt">graph-&gt;update_finished()</span>.</li>
 </ul>
 </li>
-<li><b>Synchronous Flush</b>: <span class="tt">GraphWorker::finish()</span> stops background work and drains remaining queued jobs synchronously, cleaning up <span class="tt">is_finishing</span> and <span class="tt">cancel_update_callback</span> even if a node throws.</li>
+<li><b>Synchronous Flush</b>: <span class="tt">GraphWorker::finish()</span> stops background work and drains remaining queued jobs synchronously using an RAII-guarded <span class="tt">finish_depth</span> counter under <span class="tt">flush_mutex</span>, cleaning up snapshots and dropping remaining jobs for a failing graph if an exception occurs.</li>
 </ol>
 <blockquote class="doxtable">
-<p><b>Note:</b> <span class="tt">GraphWorker</span> already executes updates via <span class="tt">Graph::execute_parallel</span> (parallel DAG branch execution), so it provides both fire-and-forget scheduling (<span class="tt">GraphWorker::request()</span>) and parallel execution out of the box. Do not mix <span class="tt">Graph::update_async()</span> with <span class="tt">GraphWorker</span> on the same <span class="tt">Graph</span>—<span class="tt">update_async()</span> is a standalone <span class="tt">std::future&lt;void&gt;</span> wrapper around <span class="tt">execute_parallel</span> (whose destructor blocks) and bypasses <span class="tt">GraphWorker</span>'s synchronization and cancellation. </p>
+<p><b>Note:</b> <span class="tt">GraphWorker</span> already executes updates via <span class="tt">Graph::execute_parallel</span> (parallel DAG branch execution), so it provides both fire-and-forget scheduling (<span class="tt">GraphWorker::request()</span>) and parallel execution out of the box. Do not mix <span class="tt">Graph::update_async()</span> with <span class="tt">GraphWorker</span> on the same <span class="tt">Graph</span>—<span class="tt">update_async()</span> is a standalone <span class="tt">std::future&lt;void&gt;</span> wrapper around <span class="tt">execute_parallel</span> (whose destructor blocks) and bypasses <span class="tt">GraphWorker</span>'s synchronization and cancellation. Use <span class="tt">set_enabled()</span>, <span class="tt">set_post_to_caller()</span>, and <span class="tt">set_thread_setup()</span> when modifying static hooks concurrently. </p>
 </blockquote>
 <p><img src="diagrams/deferred_update_graph_worker.svg" alt="Deferred Update with GraphWorker" style="pointer-events: none;" class="inline"/></p>
 <p><em>(Source: <a href="diagrams/deferred_update_graph_worker.mmd">deferred_update_graph_worker.mmd</a>)</em></p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md48"></a>
 3. Async Update with Parallel Graph Branch Execution (<span class="tt">Graph::execute_parallel</span>)</h1>
-<p><span class="tt">Graph::execute_parallel(dirty_node_ids, num_threads)</span> (<span class="tt">GNode/src/graph.cpp</span>) parallelizes independent DAG branches using a <span class="tt">ThreadPool</span> (<span class="tt"><a class="el" href="thread__pool_8hpp.html" title="Thread-pool implementation for concurrent task execution.">GNode/include/gnode/thread_pool.hpp</a></span>):</p>
+<p><span class="tt">Graph::execute_parallel(dirty_node_ids, options)</span> (<span class="tt">GNode/src/graph.cpp</span>) parallelizes independent DAG branches using either a caller-supplied persistent <span class="tt">ThreadPool</span> or a temporary <span class="tt">ThreadPool</span> (<span class="tt"><a class="el" href="thread__pool_8hpp.html" title="Thread-pool implementation for concurrent task execution.">GNode/include/gnode/thread_pool.hpp</a></span>):</p>
 <ol type="1">
-<li><b>Cycle Check &amp; In-Degree Graph</b>: Runs <span class="tt">topological_sort(dirty_node_ids)</span> to verify acyclicity, then builds atomic <span class="tt">in_degree[nid]</span> counters and <span class="tt">dirty_dw[nid]</span> adjacency lists restricted to the dirty set.</li>
-<li><b>Root Scheduling</b>: All nodes with <span class="tt">in_degree == 0</span> are enqueued immediately via <span class="tt">ThreadPool::enqueue_detached()</span>.</li>
-<li><b>Dynamic Fan-Out / Fan-In</b>: When a node finishes <span class="tt">node-&gt;update()</span>, it atomically decrements <span class="tt">in_degree[dw_id]</span> for each downstream dirty node. Whichever upstream branch decrements <span class="tt">in_degree</span> from <span class="tt">1</span> to <span class="tt">0</span> enqueues <span class="tt">dw_id</span>.</li>
+<li><b>Deduplication, Cycle Check &amp; Dense In-Degree Graph</b>: Deduplicates <span class="tt">dirty_node_ids</span>, maps nodes to dense indices <span class="tt">0..N-1</span>, builds adjacency and initial in-degrees in a single pass over <span class="tt">links</span>, and verifies acyclicity via Kahn's algorithm (throwing <span class="tt">std::runtime_error</span> on cycles).</li>
+<li><b>Root Scheduling</b>: All nodes with <span class="tt">in_degree == 0</span> are enqueued immediately via <span class="tt">ThreadPool::try_enqueue_detached()</span> while tracking <span class="tt">active_tasks</span>.</li>
+<li><b>Dynamic Fan-Out / Fan-In</b>: When a node finishes <span class="tt">node-&gt;update()</span>, it atomically decrements <span class="tt">in_degree[dw_idx]</span> for each downstream dirty node. Whichever upstream branch decrements <span class="tt">in_degree</span> from <span class="tt">1</span> to <span class="tt">0</span> enqueues <span class="tt">dw_idx</span>.</li>
 <li><b>Cancellation &amp; Error Handling</b>:<ul>
-<li>Before executing or enqueuing, <span class="tt">cancelled.load()</span> and <span class="tt">cancel_update_callback(nid)</span> are checked.</li>
-<li>If any node throws, the first exception is captured, <span class="tt">cancelled</span> is set to <span class="tt">true</span>, <span class="tt">sync_cv</span> is notified, <span class="tt">pool.stop_and_join()</span> waits for active workers, and the exception is rethrown.</li>
+<li>Before executing or enqueuing, <span class="tt">cancelled.load()</span>, <span class="tt">options.is_cancelled</span> (also propagated into nested <span class="tt">SubGraphNode</span> sequential updates via a thread-local scoped predicate), and <span class="tt">options.cancel_callback</span> / <span class="tt">cancel_update_callback</span> are checked.</li>
+<li>If any node or scheduler step throws, the first exception is captured, <span class="tt">cancelled</span> is set to <span class="tt">true</span>, execution waits until <span class="tt">active_tasks == 0</span>, any temporary pool is joined, and the exception is rethrown.</li>
 </ul>
 </li>
 </ol>
+<blockquote class="doxtable">
+<p><b>Note:</b> During parallel updates, <span class="tt">graph_progress_event</span> callbacks execute on worker threads while the event mutex is held. Subscribers must be thread-safe and non-blocking. </p>
+</blockquote>
 <p><img src="diagrams/async_parallel_update.svg" alt="Async Parallel Update" style="pointer-events: none;" class="inline"/></p>
 <p><em>(Source: <a href="diagrams/async_parallel_update.mmd">async_parallel_update.mmd</a>)</em> </p>
 </div></div><!-- contents -->

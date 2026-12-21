@@ -126,6 +126,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:acf1878c3e2da48ea3ed80b8130b8db5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor for <a class="el" href="classgnode_1_1Port.html" title="Abstract base class representing a port in a node.">Port</a>.  <br /></td></tr>
 <tr class="memitem:aedc8d27f2f06ef21483f27574b56983f" id="r_aedc8d27f2f06ef21483f27574b56983f"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedc8d27f2f06ef21483f27574b56983f">get_data_type</a> () const</td></tr>
 <tr class="memdesc:aedc8d27f2f06ef21483f27574b56983f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the type name of the data handled by this port.  <br /></td></tr>
+<tr class="memitem:ac63da8219ab36c5d5a420e19500284e4" id="r_ac63da8219ab36c5d5a420e19500284e4"><td class="memItemLeft" align="right" valign="top">virtual const std::type_info &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac63da8219ab36c5d5a420e19500284e4">get_type_info</a> () const</td></tr>
+<tr class="memdesc:ac63da8219ab36c5d5a420e19500284e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves RTTI type info for reliable cross-library type checks.  <br /></td></tr>
 <tr class="memitem:ae9d9e4bc60a1f388f804a28046f456b9" id="r_ae9d9e4bc60a1f388f804a28046f456b9"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae9d9e4bc60a1f388f804a28046f456b9">get_label</a> () const</td></tr>
 <tr class="memdesc:ae9d9e4bc60a1f388f804a28046f456b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the label of the port.  <br /></td></tr>
 <tr class="memitem:a34fec20ba62b47cb48574a5eb204dcf4" id="r_a34fec20ba62b47cb48574a5eb204dcf4"><td class="memItemLeft" align="right" valign="top">virtual std::shared_ptr&lt; <a class="el" href="classgnode_1_1BaseData.html">BaseData</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34fec20ba62b47cb48574a5eb204dcf4">get_data_shared_ptr_downcasted</a> () const</td></tr>
@@ -355,6 +357,35 @@ Private Attributes</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>The port type (<span class="tt"><a class="el" href="namespacegnode.html#a14d9d7d98707d0fafaf543221beb0059a404e5c57d02467e8b5f134b6b6db7424" title="Represents an input port.">PortType::IN</a></span> or <span class="tt"><a class="el" href="namespacegnode.html#a14d9d7d98707d0fafaf543221beb0059a6d71f7f2c3371efee0d1372482563164" title="Represents an output port.">PortType::OUT</a></span>). </dd></dl>
 
 <p>Implemented in <a class="el" href="classgnode_1_1Input.html#aab10e3151eb06a482d0cb0c0f88c4830">gnode::Input&lt; T &gt;</a>, and <a class="el" href="classgnode_1_1Output.html#a0fb9f1979c0e401b04e4b66a6fd31343">gnode::Output&lt; T &gt;</a>.</p>
+
+</div>
+</div>
+<a id="ac63da8219ab36c5d5a420e19500284e4" name="ac63da8219ab36c5d5a420e19500284e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac63da8219ab36c5d5a420e19500284e4">&#9670;&#160;</a></span>get_type_info()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual const std::type_info &amp; gnode::Port::get_type_info </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Retrieves RTTI type info for reliable cross-library type checks. </p>
+
+<p>Reimplemented in <a class="el" href="classgnode_1_1Input.html#ae406d69d72075ab275882198e829d86b">gnode::Input&lt; T &gt;</a>, and <a class="el" href="classgnode_1_1Output.html#a8631f394cdac30dda5ae07761b6d32cf">gnode::Output&lt; T &gt;</a>.</p>
 
 </div>
 </div>

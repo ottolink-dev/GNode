@@ -12,13 +12,13 @@ A lightweight, thread-\/safe task queue and worker pool.
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
-\mbox{\hyperlink{classgnode_1_1ThreadPool_a39366a04aae05e6f016ee72b207ff712}{Thread\+Pool}} (size\+\_\+t num\+\_\+threads=0)
+\mbox{\hyperlink{classgnode_1_1ThreadPool_a247c084006929a02ad47070c58cb9b60}{Thread\+Pool}} (size\+\_\+t num\+\_\+threads=0, std\+::function$<$ void()$>$ thread\+\_\+init=\{\})
 \begin{DoxyCompactList}\small\item\em Construct a \doxylink{classgnode_1_1ThreadPool}{Thread\+Pool} with a given number of worker threads. \end{DoxyCompactList}\item 
 \mbox{\hyperlink{classgnode_1_1ThreadPool_a6bac390cad631043289a4104180d2f74}{\texorpdfstring{$\sim$}{\string~}\+Thread\+Pool}} ()
 \begin{DoxyCompactList}\small\item\em Destructor stops worker threads and joins them. \end{DoxyCompactList}\item 
 \mbox{\hyperlink{classgnode_1_1ThreadPool_a1abcd5a80bf2dd1b1be2ca2951dda084}{Thread\+Pool}} (const Thread\+Pool \&)=delete
 \item 
-\mbox{\hyperlink{classgnode_1_1ThreadPool_a39366a04aae05e6f016ee72b207ff712}{Thread\+Pool}} \& \mbox{\hyperlink{classgnode_1_1ThreadPool_a2bb5e788bc3dc896bcaa7c4766f77a17}{operator=}} (const \mbox{\hyperlink{classgnode_1_1ThreadPool_a39366a04aae05e6f016ee72b207ff712}{Thread\+Pool}} \&)=delete
+\mbox{\hyperlink{classgnode_1_1ThreadPool_a247c084006929a02ad47070c58cb9b60}{Thread\+Pool}} \& \mbox{\hyperlink{classgnode_1_1ThreadPool_a2bb5e788bc3dc896bcaa7c4766f77a17}{operator=}} (const \mbox{\hyperlink{classgnode_1_1ThreadPool_a247c084006929a02ad47070c58cb9b60}{Thread\+Pool}} \&)=delete
 \item 
 void \mbox{\hyperlink{classgnode_1_1ThreadPool_a4135ea68fc8a44a1c8284e156290bbd6}{stop\+\_\+and\+\_\+join}} ()
 \begin{DoxyCompactList}\small\item\em Stop worker threads and join them immediately. \end{DoxyCompactList}\item 
@@ -26,6 +26,8 @@ void \mbox{\hyperlink{classgnode_1_1ThreadPool_a4135ea68fc8a44a1c8284e156290bbd6
 \begin{DoxyCompactList}\small\item\em Enqueue a callable task for asynchronous execution by the pool. \end{DoxyCompactList}\item 
 void \mbox{\hyperlink{classgnode_1_1ThreadPool_ae842ec640b339bfad5cdeffa1865eb78}{enqueue\+\_\+detached}} (std\+::function$<$ void()$>$ task)
 \begin{DoxyCompactList}\small\item\em Enqueue a fire-\/and-\/forget task without allocating a future. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classgnode_1_1ThreadPool_ae53363a300a7c4803d1ddda923e7655e}{try\+\_\+enqueue\+\_\+detached}} (std\+::function$<$ void()$>$ task)
+\begin{DoxyCompactList}\small\item\em Try to enqueue a fire-\/and-\/forget task without throwing if stopped. \end{DoxyCompactList}\item 
 size\+\_\+t \mbox{\hyperlink{classgnode_1_1ThreadPool_a49928b20ef8045f1813817d0c6840c89}{get\+\_\+thread\+\_\+count}} () const
 \begin{DoxyCompactList}\small\item\em Get the number of worker threads in the pool. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Private Attributes}
@@ -49,11 +51,11 @@ A lightweight, thread-\/safe task queue and worker pool.
 \label{doc-constructors}
 \Hypertarget{classgnode_1_1ThreadPool_doc-constructors}
 \doxysubsection{Constructor \& Destructor Documentation}
-\Hypertarget{classgnode_1_1ThreadPool_a39366a04aae05e6f016ee72b207ff712}\index{gnode::ThreadPool@{gnode::ThreadPool}!ThreadPool@{ThreadPool}}
+\Hypertarget{classgnode_1_1ThreadPool_a247c084006929a02ad47070c58cb9b60}\index{gnode::ThreadPool@{gnode::ThreadPool}!ThreadPool@{ThreadPool}}
 \index{ThreadPool@{ThreadPool}!gnode::ThreadPool@{gnode::ThreadPool}}
 \doxysubsubsection{\texorpdfstring{ThreadPool()}{ThreadPool()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
-{\footnotesize\ttfamily \label{classgnode_1_1ThreadPool_a39366a04aae05e6f016ee72b207ff712} 
-gnode\+::\+Thread\+Pool\+::\+Thread\+Pool (\begin{DoxyParamCaption}\item[{size\+\_\+t}]{num\+\_\+threads}{ = {\ttfamily 0}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
+{\footnotesize\ttfamily \label{classgnode_1_1ThreadPool_a247c084006929a02ad47070c58cb9b60} 
+gnode\+::\+Thread\+Pool\+::\+Thread\+Pool (\begin{DoxyParamCaption}\item[{size\+\_\+t}]{num\+\_\+threads}{ = {\ttfamily 0}, }\item[{std\+::function$<$ void()$>$}]{thread\+\_\+init}{ = {\ttfamily \{\}}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
 
 
 
@@ -62,6 +64,8 @@ Construct a \doxylink{classgnode_1_1ThreadPool}{Thread\+Pool} with a given numbe
 
 \begin{DoxyParams}{Parameters}
 {\em num\+\_\+threads} & Number of worker threads to spawn. Defaults to std\+::thread\+::hardware\+\_\+concurrency(). \\
+\hline
+{\em thread\+\_\+init} & Optional callback executed once when each worker thread starts. \\
 \hline
 \end{DoxyParams}
 \Hypertarget{classgnode_1_1ThreadPool_a6bac390cad631043289a4104180d2f74}\index{gnode::ThreadPool@{gnode::ThreadPool}!````~ThreadPool@{\texorpdfstring{$\sim$}{\string~}ThreadPool}}
@@ -137,7 +141,7 @@ Get the number of worker threads in the pool.
 \index{operator=@{operator=}!gnode::ThreadPool@{gnode::ThreadPool}}
 \doxysubsubsection{\texorpdfstring{operator=()}{operator=()}}
 {\footnotesize\ttfamily \label{classgnode_1_1ThreadPool_a2bb5e788bc3dc896bcaa7c4766f77a17} 
-\mbox{\hyperlink{classgnode_1_1ThreadPool_a39366a04aae05e6f016ee72b207ff712}{Thread\+Pool}} \& gnode\+::\+Thread\+Pool\+::operator= (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classgnode_1_1ThreadPool_a39366a04aae05e6f016ee72b207ff712}{Thread\+Pool}} \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
+\mbox{\hyperlink{classgnode_1_1ThreadPool_a247c084006929a02ad47070c58cb9b60}{Thread\+Pool}} \& gnode\+::\+Thread\+Pool\+::operator= (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classgnode_1_1ThreadPool_a247c084006929a02ad47070c58cb9b60}{Thread\+Pool}} \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
 
 \Hypertarget{classgnode_1_1ThreadPool_a4135ea68fc8a44a1c8284e156290bbd6}\index{gnode::ThreadPool@{gnode::ThreadPool}!stop\_and\_join@{stop\_and\_join}}
 \index{stop\_and\_join@{stop\_and\_join}!gnode::ThreadPool@{gnode::ThreadPool}}
@@ -149,6 +153,19 @@ void gnode\+::\+Thread\+Pool\+::stop\+\_\+and\+\_\+join (\begin{DoxyParamCaption
 
 Stop worker threads and join them immediately. 
 
+\Hypertarget{classgnode_1_1ThreadPool_ae53363a300a7c4803d1ddda923e7655e}\index{gnode::ThreadPool@{gnode::ThreadPool}!try\_enqueue\_detached@{try\_enqueue\_detached}}
+\index{try\_enqueue\_detached@{try\_enqueue\_detached}!gnode::ThreadPool@{gnode::ThreadPool}}
+\doxysubsubsection{\texorpdfstring{try\_enqueue\_detached()}{try\_enqueue\_detached()}}
+{\footnotesize\ttfamily \label{classgnode_1_1ThreadPool_ae53363a300a7c4803d1ddda923e7655e} 
+bool gnode\+::\+Thread\+Pool\+::try\+\_\+enqueue\+\_\+detached (\begin{DoxyParamCaption}\item[{std\+::function$<$ void()$>$}]{task}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Try to enqueue a fire-\/and-\/forget task without throwing if stopped. 
+
+\begin{DoxyReturn}{Returns}
+true if the task was accepted, false if the pool is stopped or the task is empty. 
+\end{DoxyReturn}
 
 
 \label{doc-variable-members}

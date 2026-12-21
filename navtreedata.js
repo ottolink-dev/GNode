@@ -58,18 +58,14 @@ var NAVTREE =
       [ "Class Hierarchy", "hierarchy.html", "hierarchy" ],
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", "functions_dup" ],
-        [ "Functions", "functions_func.html", null ],
+        [ "Functions", "functions_func.html", "functions_func" ],
         [ "Variables", "functions_vars.html", null ],
         [ "Typedefs", "functions_type.html", null ],
         [ "Related Symbols", "functions_rela.html", null ]
       ] ]
     ] ],
     [ "Files", "files.html", [
-      [ "File List", "files.html", "files_dup" ],
-      [ "File Members", "globals.html", [
-        [ "All", "globals.html", null ],
-        [ "Typedefs", "globals_type.html", null ]
-      ] ]
+      [ "File List", "files.html", "files_dup" ]
     ] ]
   ] ]
 ];
@@ -77,8 +73,9 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"classgnode_1_1GraphWorker.html#af24b9f9d5b0972f81245506ab7723751",
-"classgnode_1_1SubGraphNode.html#ac1ea4a339c01dbbab5f2d384d439da8b"
+"classgnode_1_1GraphWorker.html#ad44bee9970620335e432377126ff482d",
+"classgnode_1_1SubGraphNode.html",
+"structgnode_1_1Link.html#af166573f85c51abe35e73c24ad008f7c"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

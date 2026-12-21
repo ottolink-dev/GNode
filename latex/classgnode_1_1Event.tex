@@ -13,6 +13,8 @@ Thread-\/safe publisher-\/subscriber event stream.
 \begin{DoxyCompactItemize}
 \item 
 struct \mbox{\hyperlink{structgnode_1_1Event_1_1Listener}{Listener}}
+\item 
+struct \mbox{\hyperlink{structgnode_1_1Event_1_1State}{State}}
 \end{DoxyCompactItemize}
 \doxysubsubsection*{Public Types}
 \begin{DoxyCompactItemize}
@@ -38,21 +40,15 @@ using \mbox{\hyperlink{classgnode_1_1Event_a808733b9308ede9ba52c80da263e2cbe}{li
 \begin{DoxyCompactList}\small\item\em Subscribe to the event. \end{DoxyCompactList}\item 
 void \mbox{\hyperlink{classgnode_1_1Event_a0612aebad19f2ba224752eb465804e7a}{notify}} (Args... args)
 \begin{DoxyCompactList}\small\item\em Notify all subscribers with the given arguments. \end{DoxyCompactList}\end{DoxyCompactItemize}
-\doxysubsubsection*{Private Member Functions}
+\doxysubsubsection*{Static Private Member Functions}
 \begin{DoxyCompactItemize}
 \item 
-void \mbox{\hyperlink{classgnode_1_1Event_a5cf0c6e758d74314358cdc8a485c9946}{unsubscribe}} (\mbox{\hyperlink{classgnode_1_1Event_a808733b9308ede9ba52c80da263e2cbe}{listener\+\_\+id\+\_\+t}} id)
+static void \mbox{\hyperlink{classgnode_1_1Event_a95570d0a648addf5d0a6ddf6d061bd56}{unsubscribe}} (\mbox{\hyperlink{structgnode_1_1Event_1_1State}{State}} \&state, \mbox{\hyperlink{classgnode_1_1Event_a808733b9308ede9ba52c80da263e2cbe}{listener\+\_\+id\+\_\+t}} id)
 \end{DoxyCompactItemize}
 \doxysubsubsection*{Private Attributes}
 \begin{DoxyCompactItemize}
 \item 
-std\+::vector$<$ \mbox{\hyperlink{structgnode_1_1Event_1_1Listener}{Listener}} $>$ \mbox{\hyperlink{classgnode_1_1Event_aa1c35b640564b551e0141d3cf6f22f00}{listeners\+\_\+}}
-\item 
-\mbox{\hyperlink{classgnode_1_1Event_a808733b9308ede9ba52c80da263e2cbe}{listener\+\_\+id\+\_\+t}} \mbox{\hyperlink{classgnode_1_1Event_ae57703507413ca1689ad2bb7ec36ea35}{next\+\_\+id\+\_\+}} = 0
-\item 
-std\+::unique\+\_\+ptr$<$ std\+::recursive\+\_\+mutex $>$ \mbox{\hyperlink{classgnode_1_1Event_aaf46f5ff285b7c5fa20dac9d462e1724}{mutex\+\_\+}}
-\item 
-std\+::shared\+\_\+ptr$<$ void $>$ \mbox{\hyperlink{classgnode_1_1Event_ada47913aadb46f203e7d83432a82b658}{alive\+\_\+token\+\_\+}} = std\+::make\+\_\+shared$<$char$>$()
+std\+::shared\+\_\+ptr$<$ \mbox{\hyperlink{structgnode_1_1Event_1_1State}{State}} $>$ \mbox{\hyperlink{classgnode_1_1Event_add5595da98e4cd35933bd9b9f2a78cb5}{state\+\_\+}} = std\+::make\+\_\+shared$<$\mbox{\hyperlink{structgnode_1_1Event_1_1State}{State}}$>$()
 \end{DoxyCompactItemize}
 
 
@@ -129,7 +125,7 @@ void \mbox{\hyperlink{classgnode_1_1Event}{gnode\+::\+Event}}$<$ Args $>$\+::not
 
 Notify all subscribers with the given arguments. 
 
-Copies the listener list internally to allow callbacks to safely unsubscribe themselves during execution. \Hypertarget{classgnode_1_1Event_a5287770a4daf8c7654d8dce14cc019a3}\index{gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}!operator=@{operator=}}
+Copies the listener list internally to allow callbacks to safely unsubscribe themselves during execution. Holds the event mutex while callbacks run so that disconnect() waits for any in-\/flight notification to finish; subscribers invoked from parallel updates must therefore be thread-\/safe and non-\/blocking (avoid acquiring locks held by callers waiting on the update to finish). \Hypertarget{classgnode_1_1Event_a5287770a4daf8c7654d8dce14cc019a3}\index{gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}!operator=@{operator=}}
 \index{operator=@{operator=}!gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}}
 \doxysubsubsection{\texorpdfstring{operator=()}{operator=()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
 {\footnotesize\ttfamily \label{classgnode_1_1Event_a5287770a4daf8c7654d8dce14cc019a3} 
@@ -162,51 +158,24 @@ Subscribe to the event.
 \begin{DoxyReturn}{Returns}
 \doxylink{classgnode_1_1EventConnection}{Event\+Connection} Managing the subscription lifetime. 
 \end{DoxyReturn}
-\Hypertarget{classgnode_1_1Event_a5cf0c6e758d74314358cdc8a485c9946}\index{gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}!unsubscribe@{unsubscribe}}
+\Hypertarget{classgnode_1_1Event_a95570d0a648addf5d0a6ddf6d061bd56}\index{gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}!unsubscribe@{unsubscribe}}
 \index{unsubscribe@{unsubscribe}!gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}}
 \doxysubsubsection{\texorpdfstring{unsubscribe()}{unsubscribe()}}
-{\footnotesize\ttfamily \label{classgnode_1_1Event_a5cf0c6e758d74314358cdc8a485c9946} 
+{\footnotesize\ttfamily \label{classgnode_1_1Event_a95570d0a648addf5d0a6ddf6d061bd56} 
 template$<$typename... Args$>$ \\
-void \mbox{\hyperlink{classgnode_1_1Event}{gnode\+::\+Event}}$<$ Args $>$\+::unsubscribe (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classgnode_1_1Event_a808733b9308ede9ba52c80da263e2cbe}{listener\+\_\+id\+\_\+t}}}]{id}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [private]}}
+void \mbox{\hyperlink{classgnode_1_1Event}{gnode\+::\+Event}}$<$ Args $>$\+::unsubscribe (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structgnode_1_1Event_1_1State}{State}} \&}]{state}{, }\item[{\mbox{\hyperlink{classgnode_1_1Event_a808733b9308ede9ba52c80da263e2cbe}{listener\+\_\+id\+\_\+t}}}]{id}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
 
 
 
 \label{doc-variable-members}
 \Hypertarget{classgnode_1_1Event_doc-variable-members}
 \doxysubsection{Member Data Documentation}
-\Hypertarget{classgnode_1_1Event_ada47913aadb46f203e7d83432a82b658}\index{gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}!alive\_token\_@{alive\_token\_}}
-\index{alive\_token\_@{alive\_token\_}!gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}}
-\doxysubsubsection{\texorpdfstring{alive\_token\_}{alive\_token\_}}
-{\footnotesize\ttfamily \label{classgnode_1_1Event_ada47913aadb46f203e7d83432a82b658} 
+\Hypertarget{classgnode_1_1Event_add5595da98e4cd35933bd9b9f2a78cb5}\index{gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}!state\_@{state\_}}
+\index{state\_@{state\_}!gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}}
+\doxysubsubsection{\texorpdfstring{state\_}{state\_}}
+{\footnotesize\ttfamily \label{classgnode_1_1Event_add5595da98e4cd35933bd9b9f2a78cb5} 
 template$<$typename... Args$>$ \\
-std\+::shared\+\_\+ptr$<$void$>$ \mbox{\hyperlink{classgnode_1_1Event}{gnode\+::\+Event}}$<$ Args $>$\+::alive\+\_\+token\+\_\+ = std\+::make\+\_\+shared$<$char$>$()\hspace{0.3cm}{\ttfamily [private]}}
-
-\Hypertarget{classgnode_1_1Event_aa1c35b640564b551e0141d3cf6f22f00}\index{gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}!listeners\_@{listeners\_}}
-\index{listeners\_@{listeners\_}!gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}}
-\doxysubsubsection{\texorpdfstring{listeners\_}{listeners\_}}
-{\footnotesize\ttfamily \label{classgnode_1_1Event_aa1c35b640564b551e0141d3cf6f22f00} 
-template$<$typename... Args$>$ \\
-std\+::vector$<$\mbox{\hyperlink{structgnode_1_1Event_1_1Listener}{Listener}}$>$ \mbox{\hyperlink{classgnode_1_1Event}{gnode\+::\+Event}}$<$ Args $>$\+::listeners\+\_\+\hspace{0.3cm}{\ttfamily [private]}}
-
-\Hypertarget{classgnode_1_1Event_aaf46f5ff285b7c5fa20dac9d462e1724}\index{gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}!mutex\_@{mutex\_}}
-\index{mutex\_@{mutex\_}!gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}}
-\doxysubsubsection{\texorpdfstring{mutex\_}{mutex\_}}
-{\footnotesize\ttfamily \label{classgnode_1_1Event_aaf46f5ff285b7c5fa20dac9d462e1724} 
-template$<$typename... Args$>$ \\
-std\+::unique\+\_\+ptr$<$std\+::recursive\+\_\+mutex$>$ \mbox{\hyperlink{classgnode_1_1Event}{gnode\+::\+Event}}$<$ Args $>$\+::mutex\+\_\+\hspace{0.3cm}{\ttfamily [private]}}
-
-{\bfseries Initial value\+:}
-\begin{DoxyCode}{0}
-\DoxyCodeLine{=}
-\DoxyCodeLine{\ \ \ \ \ \ std::make\_unique<std::recursive\_mutex>()}
-
-\end{DoxyCode}
-\Hypertarget{classgnode_1_1Event_ae57703507413ca1689ad2bb7ec36ea35}\index{gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}!next\_id\_@{next\_id\_}}
-\index{next\_id\_@{next\_id\_}!gnode::Event$<$ Args $>$@{gnode::Event$<$ Args $>$}}
-\doxysubsubsection{\texorpdfstring{next\_id\_}{next\_id\_}}
-{\footnotesize\ttfamily \label{classgnode_1_1Event_ae57703507413ca1689ad2bb7ec36ea35} 
-template$<$typename... Args$>$ \\
-\mbox{\hyperlink{classgnode_1_1Event_a808733b9308ede9ba52c80da263e2cbe}{listener\+\_\+id\+\_\+t}} \mbox{\hyperlink{classgnode_1_1Event}{gnode\+::\+Event}}$<$ Args $>$\+::next\+\_\+id\+\_\+ = 0\hspace{0.3cm}{\ttfamily [private]}}
+std\+::shared\+\_\+ptr$<$\mbox{\hyperlink{structgnode_1_1Event_1_1State}{State}}$>$ \mbox{\hyperlink{classgnode_1_1Event}{gnode\+::\+Event}}$<$ Args $>$\+::state\+\_\+ = std\+::make\+\_\+shared$<$\mbox{\hyperlink{structgnode_1_1Event_1_1State}{State}}$>$()\hspace{0.3cm}{\ttfamily [private]}}
 
 
 

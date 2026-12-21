@@ -6,7 +6,7 @@ var indexSectionsWithContent =
   3: "adeglnpstu",
   4: "abcdefghilnoprstu~",
   5: "acdefghijlmnopqstuvwxy",
-  6: "clu",
+  6: "cl",
   7: "p",
   8: "io",
   9: "g",

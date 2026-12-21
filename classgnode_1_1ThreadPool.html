@@ -106,12 +106,12 @@ $(function(){initNavTree('classgnode_1_1ThreadPool.html','','classgnode_1_1Threa
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a39366a04aae05e6f016ee72b207ff712" id="r_a39366a04aae05e6f016ee72b207ff712"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a39366a04aae05e6f016ee72b207ff712">ThreadPool</a> (size_t num_threads=0)</td></tr>
-<tr class="memdesc:a39366a04aae05e6f016ee72b207ff712"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a <a class="el" href="classgnode_1_1ThreadPool.html" title="A lightweight, thread-safe task queue and worker pool.">ThreadPool</a> with a given number of worker threads.  <br /></td></tr>
+<tr class="memitem:a247c084006929a02ad47070c58cb9b60" id="r_a247c084006929a02ad47070c58cb9b60"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a247c084006929a02ad47070c58cb9b60">ThreadPool</a> (size_t num_threads=0, std::function&lt; void()&gt; thread_init={})</td></tr>
+<tr class="memdesc:a247c084006929a02ad47070c58cb9b60"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a <a class="el" href="classgnode_1_1ThreadPool.html" title="A lightweight, thread-safe task queue and worker pool.">ThreadPool</a> with a given number of worker threads.  <br /></td></tr>
 <tr class="memitem:a6bac390cad631043289a4104180d2f74" id="r_a6bac390cad631043289a4104180d2f74"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6bac390cad631043289a4104180d2f74">~ThreadPool</a> ()</td></tr>
 <tr class="memdesc:a6bac390cad631043289a4104180d2f74"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor stops worker threads and joins them.  <br /></td></tr>
 <tr class="memitem:a1abcd5a80bf2dd1b1be2ca2951dda084" id="r_a1abcd5a80bf2dd1b1be2ca2951dda084"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1abcd5a80bf2dd1b1be2ca2951dda084">ThreadPool</a> (const ThreadPool &amp;)=delete</td></tr>
-<tr class="memitem:a2bb5e788bc3dc896bcaa7c4766f77a17" id="r_a2bb5e788bc3dc896bcaa7c4766f77a17"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a39366a04aae05e6f016ee72b207ff712">ThreadPool</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2bb5e788bc3dc896bcaa7c4766f77a17">operator=</a> (const <a class="el" href="#a39366a04aae05e6f016ee72b207ff712">ThreadPool</a> &amp;)=delete</td></tr>
+<tr class="memitem:a2bb5e788bc3dc896bcaa7c4766f77a17" id="r_a2bb5e788bc3dc896bcaa7c4766f77a17"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a247c084006929a02ad47070c58cb9b60">ThreadPool</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2bb5e788bc3dc896bcaa7c4766f77a17">operator=</a> (const <a class="el" href="#a247c084006929a02ad47070c58cb9b60">ThreadPool</a> &amp;)=delete</td></tr>
 <tr class="memitem:a4135ea68fc8a44a1c8284e156290bbd6" id="r_a4135ea68fc8a44a1c8284e156290bbd6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4135ea68fc8a44a1c8284e156290bbd6">stop_and_join</a> ()</td></tr>
 <tr class="memdesc:a4135ea68fc8a44a1c8284e156290bbd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop worker threads and join them immediately.  <br /></td></tr>
 <tr class="memitem:acff026aa11759e0ad010b2f1ec40b60c" id="r_acff026aa11759e0ad010b2f1ec40b60c"><td class="memTemplParams" colspan="2">template&lt;typename F, typename... Args&gt; </td></tr>
@@ -119,6 +119,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:acff026aa11759e0ad010b2f1ec40b60c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueue a callable task for asynchronous execution by the pool.  <br /></td></tr>
 <tr class="memitem:ae842ec640b339bfad5cdeffa1865eb78" id="r_ae842ec640b339bfad5cdeffa1865eb78"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae842ec640b339bfad5cdeffa1865eb78">enqueue_detached</a> (std::function&lt; void()&gt; task)</td></tr>
 <tr class="memdesc:ae842ec640b339bfad5cdeffa1865eb78"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enqueue a fire-and-forget task without allocating a future.  <br /></td></tr>
+<tr class="memitem:ae53363a300a7c4803d1ddda923e7655e" id="r_ae53363a300a7c4803d1ddda923e7655e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae53363a300a7c4803d1ddda923e7655e">try_enqueue_detached</a> (std::function&lt; void()&gt; task)</td></tr>
+<tr class="memdesc:ae53363a300a7c4803d1ddda923e7655e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Try to enqueue a fire-and-forget task without throwing if stopped.  <br /></td></tr>
 <tr class="memitem:a49928b20ef8045f1813817d0c6840c89" id="r_a49928b20ef8045f1813817d0c6840c89"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49928b20ef8045f1813817d0c6840c89">get_thread_count</a> () const</td></tr>
 <tr class="memdesc:a49928b20ef8045f1813817d0c6840c89"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the number of worker threads in the pool.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -133,8 +135,8 @@ Private Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A lightweight, thread-safe task queue and worker pool. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a39366a04aae05e6f016ee72b207ff712" name="a39366a04aae05e6f016ee72b207ff712"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a39366a04aae05e6f016ee72b207ff712">&#9670;&#160;</a></span>ThreadPool() <span class="overload">[1/2]</span></h2>
+<a id="a247c084006929a02ad47070c58cb9b60" name="a247c084006929a02ad47070c58cb9b60"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a247c084006929a02ad47070c58cb9b60">&#9670;&#160;</a></span>ThreadPool() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -145,8 +147,12 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">gnode::ThreadPool::ThreadPool </td>
           <td>(</td>
-          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>num_threads</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span></td><td>)</td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>num_threads</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">std::function&lt; void()&gt;</td>          <td class="paramname"><span class="paramname"><em>thread_init</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -160,6 +166,7 @@ Private Attributes</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">num_threads</td><td>Number of worker threads to spawn. Defaults to std::thread::hardware_concurrency(). </td></tr>
+    <tr><td class="paramname">thread_init</td><td>Optional callback executed once when each worker thread starts. </td></tr>
   </table>
   </dd>
 </dl>
@@ -323,9 +330,9 @@ template&lt;typename F, typename... Args&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a39366a04aae05e6f016ee72b207ff712">ThreadPool</a> &amp; gnode::ThreadPool::operator= </td>
+          <td class="memname"><a class="el" href="#a247c084006929a02ad47070c58cb9b60">ThreadPool</a> &amp; gnode::ThreadPool::operator= </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="#a39366a04aae05e6f016ee72b207ff712">ThreadPool</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a247c084006929a02ad47070c58cb9b60">ThreadPool</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -354,6 +361,34 @@ template&lt;typename F, typename... Args&gt; </div>
 </div><div class="memdoc">
 
 <p>Stop worker threads and join them immediately. </p>
+
+</div>
+</div>
+<a id="ae53363a300a7c4803d1ddda923e7655e" name="ae53363a300a7c4803d1ddda923e7655e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae53363a300a7c4803d1ddda923e7655e">&#9670;&#160;</a></span>try_enqueue_detached()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool gnode::ThreadPool::try_enqueue_detached </td>
+          <td>(</td>
+          <td class="paramtype">std::function&lt; void()&gt;</td>          <td class="paramname"><span class="paramname"><em>task</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Try to enqueue a fire-and-forget task without throwing if stopped. </p>
+<dl class="section return"><dt>Returns</dt><dd>true if the task was accepted, false if the pool is stopped or the task is empty. </dd></dl>
 
 </div>
 </div>
