@@ -34,122 +34,118 @@
 \DoxyCodeLine{00062\ }
 \DoxyCodeLine{00067\ \ \ std::string\ \mbox{\hyperlink{classgnode_1_1Port_aedc8d27f2f06ef21483f27574b56983f}{get\_data\_type}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Port_a4590c8988d628d562064e8ea3876ce37}{data\_type}};\ \}}
 \DoxyCodeLine{00068\ }
-\DoxyCodeLine{00072\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keyword}{const}\ std::type\_info\ \&\mbox{\hyperlink{classgnode_1_1Port_ac63da8219ab36c5d5a420e19500284e4}{get\_type\_info}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{typeid}(void);\ \}}
-\DoxyCodeLine{00073\ }
-\DoxyCodeLine{00078\ \ \ std::string\ \mbox{\hyperlink{classgnode_1_1Port_ae9d9e4bc60a1f388f804a28046f456b9}{get\_label}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Port_a295aa641f2b36907883051f4e4f1df26}{label}};\ \}}
-\DoxyCodeLine{00079\ }
-\DoxyCodeLine{00085\ \ \ \textcolor{keyword}{virtual}\ std::shared\_ptr<BaseData>\ \mbox{\hyperlink{classgnode_1_1Port_a34fec20ba62b47cb48574a5eb204dcf4}{get\_data\_shared\_ptr\_downcasted}}()\textcolor{keyword}{\ const}}
-\DoxyCodeLine{00086\ \textcolor{keyword}{\ \ }\{}
-\DoxyCodeLine{00087\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{nullptr};}
-\DoxyCodeLine{00088\ \ \ \}}
-\DoxyCodeLine{00089\ }
-\DoxyCodeLine{00098\ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{namespacegnode_a14d9d7d98707d0fafaf543221beb0059}{PortType}}\ \mbox{\hyperlink{classgnode_1_1Port_a9d94a2c3a2a7f6b52b85d8216656d8ab}{get\_port\_type}}()\ \textcolor{keyword}{const}\ =\ 0;}
-\DoxyCodeLine{00099\ }
-\DoxyCodeLine{00105\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{classgnode_1_1Port_a937fc00053a4ff55ca9e416d222866ff}{get\_value\_ref\_void}}()\ \textcolor{keyword}{const}\ =\ 0;}
-\DoxyCodeLine{00106\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \ \ \ \ \ \ *\mbox{\hyperlink{classgnode_1_1Port_a918c5af16b408d234936299d26ea9626}{get\_value\_ref\_void}}()\ =\ 0;\ }
-\DoxyCodeLine{00107\ }
-\DoxyCodeLine{00112\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Port_a94465a64441b1e5f0fccac851ac16f18}{set\_data}}(std::shared\_ptr<BaseData>\ \textcolor{comment}{/*\ data\ */})\ \{\}}
-\DoxyCodeLine{00113\ }
-\DoxyCodeLine{00114\ \textcolor{keyword}{protected}:}
-\DoxyCodeLine{00115\ \ \ std::string\ \mbox{\hyperlink{classgnode_1_1Port_a4590c8988d628d562064e8ea3876ce37}{data\_type}};\ }
-\DoxyCodeLine{00116\ }
-\DoxyCodeLine{00117\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00118\ \ \ std::string\ \mbox{\hyperlink{classgnode_1_1Port_a295aa641f2b36907883051f4e4f1df26}{label}}\ =\ \textcolor{stringliteral}{"{}no\ label"{}};\ }
-\DoxyCodeLine{00119\ \};}
-\DoxyCodeLine{00120\ }
-\DoxyCodeLine{00129\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgnode_1_1Input_a58c38c4a290ad0ddb3a8f2ee5208517e}{Input}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgnode_1_1Port_ac809ab0ca7bb9d4ab0a43be36a2a1fa8}{Port}}}
-\DoxyCodeLine{00130\ \{}
-\DoxyCodeLine{00131\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00135\ \ \ \mbox{\hyperlink{classgnode_1_1Input_a58c38c4a290ad0ddb3a8f2ee5208517e}{Input}}()\ =\ \textcolor{keywordflow}{default};}
-\DoxyCodeLine{00136\ }
-\DoxyCodeLine{00141\ \ \ \mbox{\hyperlink{classgnode_1_1Input_ae4705a89ca7e5379f20ed4a18386a3b7}{Input}}(std::string\ \mbox{\hyperlink{classgnode_1_1Port_a295aa641f2b36907883051f4e4f1df26}{label}})\ :\ \mbox{\hyperlink{classgnode_1_1Port_ac809ab0ca7bb9d4ab0a43be36a2a1fa8}{Port}}(\mbox{\hyperlink{classgnode_1_1Port_a295aa641f2b36907883051f4e4f1df26}{label}})\ \{\ this-\/>\mbox{\hyperlink{classgnode_1_1Port_a4590c8988d628d562064e8ea3876ce37}{data\_type}}\ =\ \textcolor{keyword}{typeid}(T).name();\ \}}
+\DoxyCodeLine{00073\ \ \ std::string\ \mbox{\hyperlink{classgnode_1_1Port_ae9d9e4bc60a1f388f804a28046f456b9}{get\_label}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Port_a295aa641f2b36907883051f4e4f1df26}{label}};\ \}}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00080\ \ \ \textcolor{keyword}{virtual}\ std::shared\_ptr<BaseData>\ \mbox{\hyperlink{classgnode_1_1Port_a34fec20ba62b47cb48574a5eb204dcf4}{get\_data\_shared\_ptr\_downcasted}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00081\ \textcolor{keyword}{\ \ }\{}
+\DoxyCodeLine{00082\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00083\ \ \ \}}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00093\ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{namespacegnode_a14d9d7d98707d0fafaf543221beb0059}{PortType}}\ \mbox{\hyperlink{classgnode_1_1Port_a9d94a2c3a2a7f6b52b85d8216656d8ab}{get\_port\_type}}()\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00094\ }
+\DoxyCodeLine{00100\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{classgnode_1_1Port_a937fc00053a4ff55ca9e416d222866ff}{get\_value\_ref\_void}}()\ \textcolor{keyword}{const}\ =\ 0;}
+\DoxyCodeLine{00101\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \ \ \ \ \ \ *\mbox{\hyperlink{classgnode_1_1Port_a918c5af16b408d234936299d26ea9626}{get\_value\_ref\_void}}()\ =\ 0;\ }
+\DoxyCodeLine{00102\ }
+\DoxyCodeLine{00107\ \ \ \textcolor{keyword}{virtual}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Port_a94465a64441b1e5f0fccac851ac16f18}{set\_data}}(std::shared\_ptr<BaseData>\ \textcolor{comment}{/*\ data\ */})\ \{\}}
+\DoxyCodeLine{00108\ }
+\DoxyCodeLine{00109\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00110\ \ \ std::string\ \mbox{\hyperlink{classgnode_1_1Port_a4590c8988d628d562064e8ea3876ce37}{data\_type}};\ }
+\DoxyCodeLine{00111\ }
+\DoxyCodeLine{00112\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00113\ \ \ std::string\ \mbox{\hyperlink{classgnode_1_1Port_a295aa641f2b36907883051f4e4f1df26}{label}}\ =\ \textcolor{stringliteral}{"{}no\ label"{}};\ }
+\DoxyCodeLine{00114\ \};}
+\DoxyCodeLine{00115\ }
+\DoxyCodeLine{00124\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgnode_1_1Input_a58c38c4a290ad0ddb3a8f2ee5208517e}{Input}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgnode_1_1Port_ac809ab0ca7bb9d4ab0a43be36a2a1fa8}{Port}}}
+\DoxyCodeLine{00125\ \{}
+\DoxyCodeLine{00126\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00130\ \ \ \mbox{\hyperlink{classgnode_1_1Input_a58c38c4a290ad0ddb3a8f2ee5208517e}{Input}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00131\ }
+\DoxyCodeLine{00136\ \ \ \mbox{\hyperlink{classgnode_1_1Input_ae4705a89ca7e5379f20ed4a18386a3b7}{Input}}(std::string\ \mbox{\hyperlink{classgnode_1_1Port_a295aa641f2b36907883051f4e4f1df26}{label}})\ :\ \mbox{\hyperlink{classgnode_1_1Port_ac809ab0ca7bb9d4ab0a43be36a2a1fa8}{Port}}(\mbox{\hyperlink{classgnode_1_1Port_a295aa641f2b36907883051f4e4f1df26}{label}})\ \{\ this-\/>\mbox{\hyperlink{classgnode_1_1Port_a4590c8988d628d562064e8ea3876ce37}{data\_type}}\ =\ \textcolor{keyword}{typeid}(T).name();\ \}}
+\DoxyCodeLine{00137\ }
+\DoxyCodeLine{00141\ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgnode_1_1Input_a7712dfa10d5afc87222c6e2e5ddff95d}{\string~Input}}()\ =\ \textcolor{keywordflow}{default};}
 \DoxyCodeLine{00142\ }
-\DoxyCodeLine{00146\ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgnode_1_1Input_a7712dfa10d5afc87222c6e2e5ddff95d}{\string~Input}}()\ =\ \textcolor{keywordflow}{default};}
-\DoxyCodeLine{00147\ }
-\DoxyCodeLine{00156\ \ \ \mbox{\hyperlink{namespacegnode_a14d9d7d98707d0fafaf543221beb0059}{PortType}}\ \mbox{\hyperlink{classgnode_1_1Input_aab10e3151eb06a482d0cb0c0f88c4830}{get\_port\_type}}()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegnode_a14d9d7d98707d0fafaf543221beb0059a404e5c57d02467e8b5f134b6b6db7424}{PortType::IN}};\ \}}
-\DoxyCodeLine{00157\ }
-\DoxyCodeLine{00158\ \ \ \textcolor{keyword}{const}\ std::type\_info\ \&\mbox{\hyperlink{classgnode_1_1Input_ae406d69d72075ab275882198e829d86b}{get\_type\_info}}()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{typeid}(T);\ \}}
-\DoxyCodeLine{00159\ }
-\DoxyCodeLine{00165\ \ \ T\ *\mbox{\hyperlink{classgnode_1_1Input_acb1fca297db05a418d408ee41fd17ca2}{get\_value\_ref}}()}
-\DoxyCodeLine{00166\ \ \ \{}
-\DoxyCodeLine{00167\ \ \ \ \ \textcolor{keyword}{auto}\ locked\ =\ this-\/>\mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}}.lock();}
-\DoxyCodeLine{00168\ \ \ \ \ \textcolor{keywordflow}{return}\ locked\ ?\ locked-\/>get\_value\_ref()\ :\ \textcolor{keyword}{nullptr};}
-\DoxyCodeLine{00169\ \ \ \}}
-\DoxyCodeLine{00170\ }
-\DoxyCodeLine{00171\ \ \ \textcolor{keyword}{const}\ T\ *\mbox{\hyperlink{classgnode_1_1Input_a6a2d0e0071791926ff66030a12e1b0fc}{get\_value\_ref}}()\textcolor{keyword}{\ const}}
-\DoxyCodeLine{00172\ \textcolor{keyword}{\ \ }\{}
-\DoxyCodeLine{00173\ \ \ \ \ \textcolor{keyword}{auto}\ locked\ =\ this-\/>\mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}}.lock();}
-\DoxyCodeLine{00174\ \ \ \ \ \textcolor{keywordflow}{return}\ locked\ ?\ locked-\/>get\_value\_ref()\ :\ \textcolor{keyword}{nullptr};}
-\DoxyCodeLine{00175\ \ \ \}\ }
-\DoxyCodeLine{00176\ }
-\DoxyCodeLine{00182\ \ \ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{classgnode_1_1Input_a89618dc67f36e2105b7d15f5a9d22490}{get\_value\_ref\_void}}()\textcolor{keyword}{\ override}}
-\DoxyCodeLine{00183\ \textcolor{keyword}{\ \ }\{}
-\DoxyCodeLine{00184\ \ \ \ \ \textcolor{keyword}{auto}\ locked\ =\ this-\/>\mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}}.lock();}
-\DoxyCodeLine{00185\ \ \ \ \ \textcolor{keywordflow}{return}\ locked\ ?\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{void}\ *\textcolor{keyword}{>}(locked-\/>get\_value\_ref())\ :\ \textcolor{keyword}{nullptr};}
-\DoxyCodeLine{00186\ \ \ \}}
+\DoxyCodeLine{00151\ \ \ \mbox{\hyperlink{namespacegnode_a14d9d7d98707d0fafaf543221beb0059}{PortType}}\ \mbox{\hyperlink{classgnode_1_1Input_aab10e3151eb06a482d0cb0c0f88c4830}{get\_port\_type}}()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegnode_a14d9d7d98707d0fafaf543221beb0059a404e5c57d02467e8b5f134b6b6db7424}{PortType::IN}};\ \}}
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00158\ \ \ T\ *\mbox{\hyperlink{classgnode_1_1Input_acb1fca297db05a418d408ee41fd17ca2}{get\_value\_ref}}()}
+\DoxyCodeLine{00159\ \ \ \{}
+\DoxyCodeLine{00160\ \ \ \ \ \textcolor{keyword}{auto}\ locked\ =\ this-\/>\mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}}.lock();}
+\DoxyCodeLine{00161\ \ \ \ \ \textcolor{keywordflow}{return}\ locked\ ?\ locked-\/>get\_value\_ref()\ :\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00162\ \ \ \}}
+\DoxyCodeLine{00163\ }
+\DoxyCodeLine{00164\ \ \ \textcolor{keyword}{const}\ T\ *\mbox{\hyperlink{classgnode_1_1Input_a6a2d0e0071791926ff66030a12e1b0fc}{get\_value\_ref}}()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00165\ \textcolor{keyword}{\ \ }\{}
+\DoxyCodeLine{00166\ \ \ \ \ \textcolor{keyword}{auto}\ locked\ =\ this-\/>\mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}}.lock();}
+\DoxyCodeLine{00167\ \ \ \ \ \textcolor{keywordflow}{return}\ locked\ ?\ locked-\/>get\_value\_ref()\ :\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00168\ \ \ \}\ }
+\DoxyCodeLine{00169\ }
+\DoxyCodeLine{00175\ \ \ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{classgnode_1_1Input_a89618dc67f36e2105b7d15f5a9d22490}{get\_value\_ref\_void}}()\textcolor{keyword}{\ override}}
+\DoxyCodeLine{00176\ \textcolor{keyword}{\ \ }\{}
+\DoxyCodeLine{00177\ \ \ \ \ \textcolor{keyword}{auto}\ locked\ =\ this-\/>\mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}}.lock();}
+\DoxyCodeLine{00178\ \ \ \ \ \textcolor{keywordflow}{return}\ locked\ ?\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{void}\ *\textcolor{keyword}{>}(locked-\/>get\_value\_ref())\ :\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00179\ \ \ \}}
+\DoxyCodeLine{00180\ }
+\DoxyCodeLine{00181\ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{classgnode_1_1Input_a457b576b0665ef7910a6a9aa0fadf5b3}{get\_value\_ref\_void}}()\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{00182\ \textcolor{keyword}{\ \ }\{}
+\DoxyCodeLine{00183\ \ \ \ \ \textcolor{keyword}{auto}\ locked\ =\ this-\/>\mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}}.lock();}
+\DoxyCodeLine{00184\ \ \ \ \ \textcolor{keywordflow}{return}\ locked\ ?\ \textcolor{keyword}{static\_cast<}\textcolor{keyword}{const\ }\textcolor{keywordtype}{void}\ *\textcolor{keyword}{>}(locked-\/>get\_value\_ref())}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00186\ \ \ \}\ }
 \DoxyCodeLine{00187\ }
-\DoxyCodeLine{00188\ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{classgnode_1_1Input_a457b576b0665ef7910a6a9aa0fadf5b3}{get\_value\_ref\_void}}()\textcolor{keyword}{\ const\ override}}
-\DoxyCodeLine{00189\ \textcolor{keyword}{\ \ }\{}
-\DoxyCodeLine{00190\ \ \ \ \ \textcolor{keyword}{auto}\ locked\ =\ this-\/>\mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}}.lock();}
-\DoxyCodeLine{00191\ \ \ \ \ \textcolor{keywordflow}{return}\ locked\ ?\ \textcolor{keyword}{static\_cast<}\textcolor{keyword}{const\ }\textcolor{keywordtype}{void}\ *\textcolor{keyword}{>}(locked-\/>get\_value\_ref())}
-\DoxyCodeLine{00192\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ \textcolor{keyword}{nullptr};}
-\DoxyCodeLine{00193\ \ \ \}\ }
-\DoxyCodeLine{00194\ }
-\DoxyCodeLine{00199\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Input_a24e25b8af8a9f2be182518f3588fa0c6}{set\_data}}(std::shared\_ptr<BaseData>\ \mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}})\textcolor{keyword}{\ override}}
-\DoxyCodeLine{00200\ \textcolor{keyword}{\ \ }\{}
-\DoxyCodeLine{00201\ \ \ \ \ this-\/>data\ =\ std::dynamic\_pointer\_cast<Data<T>>(std::move(\mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}}));}
-\DoxyCodeLine{00202\ \ \ \}}
-\DoxyCodeLine{00203\ }
-\DoxyCodeLine{00204\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00205\ \ \ std::weak\_ptr<Data<T>>}
-\DoxyCodeLine{00206\ \ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}};\ }
-\DoxyCodeLine{00207\ \};}
-\DoxyCodeLine{00208\ }
-\DoxyCodeLine{00217\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgnode_1_1Output_ac13fcb0d89a11e5331d902131f8407b0}{Output}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgnode_1_1Port_ac809ab0ca7bb9d4ab0a43be36a2a1fa8}{Port}}}
-\DoxyCodeLine{00218\ \{}
-\DoxyCodeLine{00219\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00223\ \ \ \mbox{\hyperlink{classgnode_1_1Output_ac13fcb0d89a11e5331d902131f8407b0}{Output}}()\ :\ \mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}}(std::make\_shared<\mbox{\hyperlink{classgnode_1_1Data}{Data}}<T>>())}
-\DoxyCodeLine{00224\ \ \ \{}
-\DoxyCodeLine{00225\ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1Port_a4590c8988d628d562064e8ea3876ce37}{data\_type}}\ =\ \textcolor{keyword}{typeid}(T).name();}
-\DoxyCodeLine{00226\ \ \ \}}
-\DoxyCodeLine{00227\ }
-\DoxyCodeLine{00240\ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}...\ Args>}
-\DoxyCodeLine{00241\ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgnode_1_1Output_a85cff283780f66ad8b963436ca60434c}{Output}}(std::string\ \mbox{\hyperlink{classgnode_1_1Port_a295aa641f2b36907883051f4e4f1df26}{label}},\ Args\ \&\&...args)}
-\DoxyCodeLine{00242\ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgnode_1_1Port_ac809ab0ca7bb9d4ab0a43be36a2a1fa8}{Port}}(\mbox{\hyperlink{classgnode_1_1Port_a295aa641f2b36907883051f4e4f1df26}{label}}),}
-\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}}(std::make\_shared<\mbox{\hyperlink{classgnode_1_1Data}{Data}}<T>>(std::forward<Args>(args)...))}
-\DoxyCodeLine{00244\ \ \ \{}
-\DoxyCodeLine{00245\ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1Port_a4590c8988d628d562064e8ea3876ce37}{data\_type}}\ =\ \textcolor{keyword}{typeid}(T).name();}
-\DoxyCodeLine{00246\ \ \ \}}
-\DoxyCodeLine{00247\ }
-\DoxyCodeLine{00251\ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgnode_1_1Output_a6dab5e6a5050d4c59c4172844c646f42}{\string~Output}}()\ =\ \textcolor{keywordflow}{default};}
-\DoxyCodeLine{00252\ }
-\DoxyCodeLine{00258\ \ \ std::shared\_ptr<BaseData>\ \mbox{\hyperlink{classgnode_1_1Output_a4c934d41aaff9bd61decca57b757ae21}{get\_data\_shared\_ptr\_downcasted}}()\textcolor{keyword}{\ const\ override}}
-\DoxyCodeLine{00259\ \textcolor{keyword}{\ \ }\{}
-\DoxyCodeLine{00260\ \ \ \ \ \textcolor{keywordflow}{return}\ std::static\_pointer\_cast<BaseData>(this-\/>\mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}});}
-\DoxyCodeLine{00261\ \ \ \}}
-\DoxyCodeLine{00262\ }
-\DoxyCodeLine{00271\ \ \ \mbox{\hyperlink{namespacegnode_a14d9d7d98707d0fafaf543221beb0059}{PortType}}\ \mbox{\hyperlink{classgnode_1_1Output_a0fb9f1979c0e401b04e4b66a6fd31343}{get\_port\_type}}()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegnode_a14d9d7d98707d0fafaf543221beb0059a6d71f7f2c3371efee0d1372482563164}{PortType::OUT}};\ \}}
-\DoxyCodeLine{00272\ }
-\DoxyCodeLine{00273\ \ \ \textcolor{keyword}{const}\ std::type\_info\ \&\mbox{\hyperlink{classgnode_1_1Output_a8631f394cdac30dda5ae07761b6d32cf}{get\_type\_info}}()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{typeid}(T);\ \}}
-\DoxyCodeLine{00274\ }
-\DoxyCodeLine{00279\ \ \ \textcolor{keyword}{const}\ T\ *\mbox{\hyperlink{classgnode_1_1Output_ac56caf26c63d221561a36dff524b3d67}{get\_value\_ref}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}}-\/>get\_value\_ref();\ \}}
-\DoxyCodeLine{00280\ \ \ T\ *\mbox{\hyperlink{classgnode_1_1Output_a2d8e80a3b9a62110f0bfbb0fb20f962b}{get\_value\_ref}}()\ \{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}}-\/>get\_value\_ref();\ \}\ }
-\DoxyCodeLine{00281\ }
-\DoxyCodeLine{00287\ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{classgnode_1_1Output_a2eb769f2e72167ce3b9abc1dbc890adf}{get\_value\_ref\_void}}()\textcolor{keyword}{\ const\ override}}
-\DoxyCodeLine{00288\ \textcolor{keyword}{\ \ }\{}
-\DoxyCodeLine{00289\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{void}\ *\textcolor{keyword}{>}(this-\/>\mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}}-\/>get\_value\_ref());}
-\DoxyCodeLine{00290\ \ \ \}}
-\DoxyCodeLine{00291\ }
-\DoxyCodeLine{00292\ \ \ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{classgnode_1_1Output_a43e539862d49cc2f45c603b9dbc34a8a}{get\_value\_ref\_void}}()\textcolor{keyword}{\ override}}
-\DoxyCodeLine{00293\ \textcolor{keyword}{\ \ }\{}
-\DoxyCodeLine{00294\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{void}\ *\textcolor{keyword}{>}(this-\/>\mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}}-\/>get\_value\_ref());}
-\DoxyCodeLine{00295\ \ \ \}\ }
-\DoxyCodeLine{00296\ }
-\DoxyCodeLine{00297\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00298\ \ \ std::shared\_ptr<Data<T>>}
-\DoxyCodeLine{00299\ \ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}};\ }
-\DoxyCodeLine{00300\ \};}
-\DoxyCodeLine{00301\ }
-\DoxyCodeLine{00302\ \}\ \textcolor{comment}{//\ namespace\ gnode}}
+\DoxyCodeLine{00192\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1Input_a24e25b8af8a9f2be182518f3588fa0c6}{set\_data}}(std::shared\_ptr<BaseData>\ \mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}})\textcolor{keyword}{\ override}}
+\DoxyCodeLine{00193\ \textcolor{keyword}{\ \ }\{}
+\DoxyCodeLine{00194\ \ \ \ \ this-\/>data\ =\ std::dynamic\_pointer\_cast<Data<T>>(std::move(\mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}}));}
+\DoxyCodeLine{00195\ \ \ \}}
+\DoxyCodeLine{00196\ }
+\DoxyCodeLine{00197\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00198\ \ \ std::weak\_ptr<Data<T>>}
+\DoxyCodeLine{00199\ \ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1Input_a396f51e9c50554bd8d755cb0e740d1d4}{data}};\ }
+\DoxyCodeLine{00200\ \};}
+\DoxyCodeLine{00201\ }
+\DoxyCodeLine{00210\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgnode_1_1Output_ac13fcb0d89a11e5331d902131f8407b0}{Output}}\ :\ \textcolor{keyword}{public}\ \mbox{\hyperlink{classgnode_1_1Port_ac809ab0ca7bb9d4ab0a43be36a2a1fa8}{Port}}}
+\DoxyCodeLine{00211\ \{}
+\DoxyCodeLine{00212\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00216\ \ \ \mbox{\hyperlink{classgnode_1_1Output_ac13fcb0d89a11e5331d902131f8407b0}{Output}}()\ :\ \mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}}(std::make\_shared<\mbox{\hyperlink{classgnode_1_1Data}{Data}}<T>>())}
+\DoxyCodeLine{00217\ \ \ \{}
+\DoxyCodeLine{00218\ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1Port_a4590c8988d628d562064e8ea3876ce37}{data\_type}}\ =\ \textcolor{keyword}{typeid}(T).name();}
+\DoxyCodeLine{00219\ \ \ \}}
+\DoxyCodeLine{00220\ }
+\DoxyCodeLine{00233\ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}...\ Args>}
+\DoxyCodeLine{00234\ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgnode_1_1Output_a85cff283780f66ad8b963436ca60434c}{Output}}(std::string\ \mbox{\hyperlink{classgnode_1_1Port_a295aa641f2b36907883051f4e4f1df26}{label}},\ Args\ \&\&...args)}
+\DoxyCodeLine{00235\ \ \ \ \ \ \ :\ \mbox{\hyperlink{classgnode_1_1Port_ac809ab0ca7bb9d4ab0a43be36a2a1fa8}{Port}}(\mbox{\hyperlink{classgnode_1_1Port_a295aa641f2b36907883051f4e4f1df26}{label}}),}
+\DoxyCodeLine{00236\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}}(std::make\_shared<\mbox{\hyperlink{classgnode_1_1Data}{Data}}<T>>(std::forward<Args>(args)...))}
+\DoxyCodeLine{00237\ \ \ \{}
+\DoxyCodeLine{00238\ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1Port_a4590c8988d628d562064e8ea3876ce37}{data\_type}}\ =\ \textcolor{keyword}{typeid}(T).name();}
+\DoxyCodeLine{00239\ \ \ \}}
+\DoxyCodeLine{00240\ }
+\DoxyCodeLine{00244\ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classgnode_1_1Output_a6dab5e6a5050d4c59c4172844c646f42}{\string~Output}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00245\ }
+\DoxyCodeLine{00251\ \ \ std::shared\_ptr<BaseData>\ \mbox{\hyperlink{classgnode_1_1Output_a4c934d41aaff9bd61decca57b757ae21}{get\_data\_shared\_ptr\_downcasted}}()\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{00252\ \textcolor{keyword}{\ \ }\{}
+\DoxyCodeLine{00253\ \ \ \ \ \textcolor{keywordflow}{return}\ std::static\_pointer\_cast<BaseData>(this-\/>\mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}});}
+\DoxyCodeLine{00254\ \ \ \}}
+\DoxyCodeLine{00255\ }
+\DoxyCodeLine{00260\ \ \ std::string\ \mbox{\hyperlink{classgnode_1_1Output_a0bff81edf672afacaa6fe29ef0d1eb55}{get\_data\_type}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{typeid}(T).name();\ \}}
+\DoxyCodeLine{00261\ }
+\DoxyCodeLine{00270\ \ \ \mbox{\hyperlink{namespacegnode_a14d9d7d98707d0fafaf543221beb0059}{PortType}}\ \mbox{\hyperlink{classgnode_1_1Output_a0fb9f1979c0e401b04e4b66a6fd31343}{get\_port\_type}}()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{namespacegnode_a14d9d7d98707d0fafaf543221beb0059a6d71f7f2c3371efee0d1372482563164}{PortType::OUT}};\ \}}
+\DoxyCodeLine{00271\ }
+\DoxyCodeLine{00276\ \ \ \textcolor{keyword}{const}\ T\ *\mbox{\hyperlink{classgnode_1_1Output_ac56caf26c63d221561a36dff524b3d67}{get\_value\_ref}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}}-\/>get\_value\_ref();\ \}}
+\DoxyCodeLine{00277\ \ \ T\ *\mbox{\hyperlink{classgnode_1_1Output_a2d8e80a3b9a62110f0bfbb0fb20f962b}{get\_value\_ref}}()\ \{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}}-\/>get\_value\_ref();\ \}\ }
+\DoxyCodeLine{00278\ }
+\DoxyCodeLine{00284\ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{classgnode_1_1Output_a2eb769f2e72167ce3b9abc1dbc890adf}{get\_value\_ref\_void}}()\textcolor{keyword}{\ const\ override}}
+\DoxyCodeLine{00285\ \textcolor{keyword}{\ \ }\{}
+\DoxyCodeLine{00286\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{void}\ *\textcolor{keyword}{>}(this-\/>\mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}}-\/>get\_value\_ref());}
+\DoxyCodeLine{00287\ \ \ \}}
+\DoxyCodeLine{00288\ }
+\DoxyCodeLine{00289\ \ \ \textcolor{keywordtype}{void}\ *\mbox{\hyperlink{classgnode_1_1Output_a43e539862d49cc2f45c603b9dbc34a8a}{get\_value\_ref\_void}}()\textcolor{keyword}{\ override}}
+\DoxyCodeLine{00290\ \textcolor{keyword}{\ \ }\{}
+\DoxyCodeLine{00291\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{void}\ *\textcolor{keyword}{>}(this-\/>\mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}}-\/>get\_value\_ref());}
+\DoxyCodeLine{00292\ \ \ \}\ }
+\DoxyCodeLine{00293\ }
+\DoxyCodeLine{00294\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00295\ \ \ std::shared\_ptr<Data<T>>}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1Output_aa145f3ac53985b605d0572255cff8f2a}{data}};\ }
+\DoxyCodeLine{00297\ \};}
+\DoxyCodeLine{00298\ }
+\DoxyCodeLine{00299\ \}\ \textcolor{comment}{//\ namespace\ gnode}}
 
 \end{DoxyCode}

@@ -4,7 +4,6 @@ var namespacegnode =
     [ "Data", "classgnode_1_1Data.html", "classgnode_1_1Data" ],
     [ "EventConnection", "classgnode_1_1EventConnection.html", "classgnode_1_1EventConnection" ],
     [ "Event", "classgnode_1_1Event.html", "classgnode_1_1Event" ],
-    [ "ExecuteOptions", "structgnode_1_1ExecuteOptions.html", "structgnode_1_1ExecuteOptions" ],
     [ "Graph", "classgnode_1_1Graph.html", "classgnode_1_1Graph" ],
     [ "GraphWorker", "classgnode_1_1GraphWorker.html", "classgnode_1_1GraphWorker" ],
     [ "Link", "structgnode_1_1Link.html", "structgnode_1_1Link" ],

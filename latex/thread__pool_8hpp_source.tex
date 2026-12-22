@@ -15,88 +15,68 @@
 \DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <memory>}}
 \DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <mutex>}}
 \DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <queue>}}
-\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <stdexcept>}}
-\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <thread>}}
-\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <vector>}}
-\DoxyCodeLine{00022\ }
-\DoxyCodeLine{00023\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegnode}{gnode}}}
-\DoxyCodeLine{00024\ \{}
-\DoxyCodeLine{00025\ }
-\DoxyCodeLine{00030\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgnode_1_1ThreadPool_a247c084006929a02ad47070c58cb9b60}{ThreadPool}}}
-\DoxyCodeLine{00031\ \{}
-\DoxyCodeLine{00032\ \textcolor{keyword}{public}:}
-\DoxyCodeLine{00040\ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_a247c084006929a02ad47070c58cb9b60}{ThreadPool}}(\textcolor{keywordtype}{size\_t}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ num\_threads\ =\ 0,}
-\DoxyCodeLine{00041\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::function<\textcolor{keywordtype}{void}()>\ thread\_init\ =\ \{\});}
-\DoxyCodeLine{00042\ }
-\DoxyCodeLine{00046\ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool_a6bac390cad631043289a4104180d2f74}{\string~ThreadPool}}();}
-\DoxyCodeLine{00047\ }
-\DoxyCodeLine{00048\ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool_a1abcd5a80bf2dd1b1be2ca2951dda084}{ThreadPool}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_a247c084006929a02ad47070c58cb9b60}{ThreadPool}}\ \&)\ =\ \textcolor{keyword}{delete};}
-\DoxyCodeLine{00049\ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool_a247c084006929a02ad47070c58cb9b60}{ThreadPool}}\ \&\mbox{\hyperlink{classgnode_1_1ThreadPool_a2bb5e788bc3dc896bcaa7c4766f77a17}{operator=}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_a247c084006929a02ad47070c58cb9b60}{ThreadPool}}\ \&)\ =\ \textcolor{keyword}{delete};}
-\DoxyCodeLine{00050\ }
-\DoxyCodeLine{00054\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_a4135ea68fc8a44a1c8284e156290bbd6}{stop\_and\_join}}();}
-\DoxyCodeLine{00055\ }
-\DoxyCodeLine{00064\ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ F,\ \textcolor{keyword}{typename}...\ Args>}
-\DoxyCodeLine{00065\ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_acff026aa11759e0ad010b2f1ec40b60c}{enqueue}}(F\ \&\&f,\ Args\ \&\&...args)}
-\DoxyCodeLine{00066\ \ \ \ \ \ \ -\/>\ std::future<\textcolor{keyword}{typename}\ std::invoke\_result<F,\ Args...>::type>}
-\DoxyCodeLine{00067\ \ \ \{}
-\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keyword}{using\ }return\_type\ =\ \textcolor{keyword}{typename}\ std::invoke\_result<F,\ Args...>::type;}
-\DoxyCodeLine{00069\ }
-\DoxyCodeLine{00070\ \ \ \ \ \textcolor{keyword}{auto}\ task\ =\ std::make\_shared<std::packaged\_task<return\_type()>>(}
-\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ [fn\ =\ std::forward<F>(f),}
-\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \ ...\ captured\_args\ =\ std::forward<Args>(args)]()\ \textcolor{keyword}{mutable}}
-\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \{\ \textcolor{keywordflow}{return}\ std::invoke(std::move(fn),\ std::move(captured\_args)...);\ \});}
-\DoxyCodeLine{00074\ }
-\DoxyCodeLine{00075\ \ \ \ \ std::future<return\_type>\ res\ =\ task-\/>get\_future();}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <thread>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00021\ }
+\DoxyCodeLine{00022\ \textcolor{keyword}{namespace\ }\mbox{\hyperlink{namespacegnode}{gnode}}}
+\DoxyCodeLine{00023\ \{}
+\DoxyCodeLine{00024\ }
+\DoxyCodeLine{00029\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classgnode_1_1ThreadPool_a39366a04aae05e6f016ee72b207ff712}{ThreadPool}}}
+\DoxyCodeLine{00030\ \{}
+\DoxyCodeLine{00031\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00037\ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_a39366a04aae05e6f016ee72b207ff712}{ThreadPool}}(\textcolor{keywordtype}{size\_t}\ num\_threads\ =\ 0);}
+\DoxyCodeLine{00038\ }
+\DoxyCodeLine{00042\ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool_a6bac390cad631043289a4104180d2f74}{\string~ThreadPool}}();}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool_a1abcd5a80bf2dd1b1be2ca2951dda084}{ThreadPool}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_a39366a04aae05e6f016ee72b207ff712}{ThreadPool}}\ \&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00045\ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool_a39366a04aae05e6f016ee72b207ff712}{ThreadPool}}\ \&\mbox{\hyperlink{classgnode_1_1ThreadPool_a2bb5e788bc3dc896bcaa7c4766f77a17}{operator=}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_a39366a04aae05e6f016ee72b207ff712}{ThreadPool}}\ \&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00050\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_a4135ea68fc8a44a1c8284e156290bbd6}{stop\_and\_join}}();}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00060\ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ F,\ \textcolor{keyword}{typename}...\ Args>}
+\DoxyCodeLine{00061\ \ \ \textcolor{keyword}{auto}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_acff026aa11759e0ad010b2f1ec40b60c}{enqueue}}(F\ \&\&f,\ Args\ \&\&...args)}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ -\/>\ std::future<\textcolor{keyword}{typename}\ std::invoke\_result<F,\ Args...>::type>}
+\DoxyCodeLine{00063\ \ \ \{}
+\DoxyCodeLine{00064\ \ \ \ \ \textcolor{keyword}{using\ }return\_type\ =\ \textcolor{keyword}{typename}\ std::invoke\_result<F,\ Args...>::type;}
+\DoxyCodeLine{00065\ }
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keyword}{auto}\ task\ =\ std::make\_shared<std::packaged\_task<return\_type()>>(}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ std::bind(std::forward<F>(f),\ std::forward<Args>(args)...));}
+\DoxyCodeLine{00068\ }
+\DoxyCodeLine{00069\ \ \ \ \ std::future<return\_type>\ res\ =\ task-\/>get\_future();}
+\DoxyCodeLine{00070\ }
+\DoxyCodeLine{00071\ \ \ \ \ \{}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ std::unique\_lock<std::mutex>\ lock(this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_ae17b25da66451ee194b2703df8f6e428}{queue\_mutex}});}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_a3bd285468e28e360685f354bd7b5c036}{stop}})\ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}enqueue\ on\ stopped\ ThreadPool"{}});}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_ad39447792f706607f8a31ba880ce8e2c}{tasks}}.emplace([task]()\ \{\ (*task)();\ \});}
+\DoxyCodeLine{00075\ \ \ \ \ \}}
 \DoxyCodeLine{00076\ }
-\DoxyCodeLine{00077\ \ \ \ \ \{}
-\DoxyCodeLine{00078\ \ \ \ \ \ \ std::unique\_lock<std::mutex>\ lock(this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_ae17b25da66451ee194b2703df8f6e428}{queue\_mutex}});}
-\DoxyCodeLine{00079\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_a3bd285468e28e360685f354bd7b5c036}{stop}})\ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}enqueue\ on\ stopped\ ThreadPool"{}});}
-\DoxyCodeLine{00080\ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_ad39447792f706607f8a31ba880ce8e2c}{tasks}}.emplace([task]()\ \{\ (*task)();\ \});}
-\DoxyCodeLine{00081\ \ \ \ \ \}}
-\DoxyCodeLine{00082\ }
-\DoxyCodeLine{00083\ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_a491115bd66ce807d476f0156305dfd66}{cv}}.notify\_one();}
-\DoxyCodeLine{00084\ }
-\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordflow}{return}\ res;}
-\DoxyCodeLine{00086\ \ \ \}}
-\DoxyCodeLine{00087\ }
-\DoxyCodeLine{00091\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_ae842ec640b339bfad5cdeffa1865eb78}{enqueue\_detached}}(std::function<\textcolor{keywordtype}{void}()>\ task)}
-\DoxyCodeLine{00092\ \ \ \{}
-\DoxyCodeLine{00093\ \ \ \ \ \textcolor{keywordflow}{if}\ (!task)\ \textcolor{keywordflow}{return};}
-\DoxyCodeLine{00094\ }
-\DoxyCodeLine{00095\ \ \ \ \ \{}
-\DoxyCodeLine{00096\ \ \ \ \ \ \ std::unique\_lock<std::mutex>\ lock(this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_ae17b25da66451ee194b2703df8f6e428}{queue\_mutex}});}
-\DoxyCodeLine{00097\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_a3bd285468e28e360685f354bd7b5c036}{stop}})\ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}enqueue\ on\ stopped\ ThreadPool"{}});}
-\DoxyCodeLine{00098\ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_ad39447792f706607f8a31ba880ce8e2c}{tasks}}.emplace(std::move(task));}
-\DoxyCodeLine{00099\ \ \ \ \ \}}
+\DoxyCodeLine{00077\ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_a491115bd66ce807d476f0156305dfd66}{cv}}.notify\_one();}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keywordflow}{return}\ res;}
+\DoxyCodeLine{00080\ \ \ \}}
+\DoxyCodeLine{00081\ }
+\DoxyCodeLine{00085\ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_ae842ec640b339bfad5cdeffa1865eb78}{enqueue\_detached}}(std::function<\textcolor{keywordtype}{void}()>\ task)}
+\DoxyCodeLine{00086\ \ \ \{}
+\DoxyCodeLine{00087\ \ \ \ \ \{}
+\DoxyCodeLine{00088\ \ \ \ \ \ \ std::unique\_lock<std::mutex>\ lock(this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_ae17b25da66451ee194b2703df8f6e428}{queue\_mutex}});}
+\DoxyCodeLine{00089\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_a3bd285468e28e360685f354bd7b5c036}{stop}})\ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}enqueue\ on\ stopped\ ThreadPool"{}});}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_ad39447792f706607f8a31ba880ce8e2c}{tasks}}.emplace(std::move(task));}
+\DoxyCodeLine{00091\ \ \ \ \ \}}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00093\ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_a491115bd66ce807d476f0156305dfd66}{cv}}.notify\_one();}
+\DoxyCodeLine{00094\ \ \ \}}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00099\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_a49928b20ef8045f1813817d0c6840c89}{get\_thread\_count}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_a7d953a256edea0b532af7d30bc348657}{workers}}.size();\ \}}
 \DoxyCodeLine{00100\ }
-\DoxyCodeLine{00101\ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_a491115bd66ce807d476f0156305dfd66}{cv}}.notify\_one();}
-\DoxyCodeLine{00102\ \ \ \}}
-\DoxyCodeLine{00103\ }
-\DoxyCodeLine{00109\ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_ae53363a300a7c4803d1ddda923e7655e}{try\_enqueue\_detached}}(std::function<\textcolor{keywordtype}{void}()>\ task)}
-\DoxyCodeLine{00110\ \ \ \{}
-\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keywordflow}{if}\ (!task)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00112\ }
-\DoxyCodeLine{00113\ \ \ \ \ \{}
-\DoxyCodeLine{00114\ \ \ \ \ \ \ std::unique\_lock<std::mutex>\ lock(this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_ae17b25da66451ee194b2703df8f6e428}{queue\_mutex}});}
-\DoxyCodeLine{00115\ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_a3bd285468e28e360685f354bd7b5c036}{stop}})\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00116\ \ \ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_ad39447792f706607f8a31ba880ce8e2c}{tasks}}.emplace(std::move(task));}
-\DoxyCodeLine{00117\ \ \ \ \ \}}
-\DoxyCodeLine{00118\ }
-\DoxyCodeLine{00119\ \ \ \ \ this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_a491115bd66ce807d476f0156305dfd66}{cv}}.notify\_one();}
-\DoxyCodeLine{00120\ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
-\DoxyCodeLine{00121\ \ \ \}}
-\DoxyCodeLine{00122\ }
-\DoxyCodeLine{00126\ \ \ \textcolor{keywordtype}{size\_t}\ \mbox{\hyperlink{classgnode_1_1ThreadPool_a49928b20ef8045f1813817d0c6840c89}{get\_thread\_count}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>\mbox{\hyperlink{classgnode_1_1ThreadPool_a7d953a256edea0b532af7d30bc348657}{workers}}.size();\ \}}
-\DoxyCodeLine{00127\ }
-\DoxyCodeLine{00128\ \textcolor{keyword}{private}:}
-\DoxyCodeLine{00129\ \ \ std::vector<std::thread>\ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool_a7d953a256edea0b532af7d30bc348657}{workers}};}
-\DoxyCodeLine{00130\ \ \ std::queue<std::function<void()>>\ \mbox{\hyperlink{classgnode_1_1ThreadPool_ad39447792f706607f8a31ba880ce8e2c}{tasks}};}
-\DoxyCodeLine{00131\ }
-\DoxyCodeLine{00132\ \ \ \textcolor{keyword}{mutable}\ std::mutex\ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool_ae17b25da66451ee194b2703df8f6e428}{queue\_mutex}};}
-\DoxyCodeLine{00133\ \ \ std::condition\_variable\ \mbox{\hyperlink{classgnode_1_1ThreadPool_a491115bd66ce807d476f0156305dfd66}{cv}};}
-\DoxyCodeLine{00134\ \ \ \textcolor{keywordtype}{bool}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool_a3bd285468e28e360685f354bd7b5c036}{stop}}\ =\ \textcolor{keyword}{false};}
-\DoxyCodeLine{00135\ \};}
-\DoxyCodeLine{00136\ }
-\DoxyCodeLine{00137\ \}\ \textcolor{comment}{//\ namespace\ gnode}}
+\DoxyCodeLine{00101\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00102\ \ \ std::vector<std::thread>\ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool_a7d953a256edea0b532af7d30bc348657}{workers}};}
+\DoxyCodeLine{00103\ \ \ std::queue<std::function<void()>>\ \mbox{\hyperlink{classgnode_1_1ThreadPool_ad39447792f706607f8a31ba880ce8e2c}{tasks}};}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ \ \ \textcolor{keyword}{mutable}\ std::mutex\ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool_ae17b25da66451ee194b2703df8f6e428}{queue\_mutex}};}
+\DoxyCodeLine{00106\ \ \ std::condition\_variable\ \mbox{\hyperlink{classgnode_1_1ThreadPool_a491115bd66ce807d476f0156305dfd66}{cv}};}
+\DoxyCodeLine{00107\ \ \ \textcolor{keywordtype}{bool}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classgnode_1_1ThreadPool_a3bd285468e28e360685f354bd7b5c036}{stop}}\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00108\ \};}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ \}\ \textcolor{comment}{//\ namespace\ gnode}}
 
 \end{DoxyCode}

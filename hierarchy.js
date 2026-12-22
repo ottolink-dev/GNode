@@ -9,7 +9,6 @@ var hierarchy =
     ] ],
     [ "gnode::Event&lt; Args &gt;", "classgnode_1_1Event.html", null ],
     [ "gnode::EventConnection", "classgnode_1_1EventConnection.html", null ],
-    [ "gnode::ExecuteOptions", "structgnode_1_1ExecuteOptions.html", null ],
     [ "gnode::GraphWorker", "classgnode_1_1GraphWorker.html", null ],
     [ "gnode::SubGraphNode::InputBinding", "structgnode_1_1SubGraphNode_1_1InputBinding.html", null ],
     [ "gnode::ISubGraphInputNode", "classgnode_1_1ISubGraphInputNode.html", [
@@ -34,6 +33,5 @@ var hierarchy =
       [ "gnode::Input< T >", "classgnode_1_1Input.html", null ],
       [ "gnode::Output< T >", "classgnode_1_1Output.html", null ]
     ] ],
-    [ "gnode::Event&lt; Args &gt;::State", "structgnode_1_1Event_1_1State.html", null ],
     [ "gnode::ThreadPool", "classgnode_1_1ThreadPool.html", null ]
 ];

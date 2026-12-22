@@ -119,10 +119,14 @@ $(function(){initNavTree('logger_8hpp_source.html','',''); });
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  <span class="comment">// Disable assignment operator</span></div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno"><a class="line" href="classgnode_1_1Logger.html#ad5139f8ec52ec067d9682eaf7bdaf037">   61</a></span>  <a class="code hl_function" href="classgnode_1_1Logger.html#a4ba03e5c0a0fa09f45117d53c648bf9b">Logger</a> &amp;<a class="code hl_function" href="classgnode_1_1Logger.html#ad5139f8ec52ec067d9682eaf7bdaf037">operator=</a>(<span class="keyword">const</span> <a class="code hl_function" href="classgnode_1_1Logger.html#a4ba03e5c0a0fa09f45117d53c648bf9b">Logger</a> &amp;) = <span class="keyword">delete</span>;</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>};</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  <span class="comment">// Static member to hold the singleton instance</span></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno"><a class="line" href="classgnode_1_1Logger.html#a49018a60cb90359ad2f9a073b0af11c7">   64</a></span>  <span class="keyword">static</span> std::shared_ptr&lt;spdlog::logger&gt; <a class="code hl_variable" href="classgnode_1_1Logger.html#a49018a60cb90359ad2f9a073b0af11c7">instance</a>;</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>};</div>
 </div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>} <span class="comment">// namespace gnode</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>} <span class="comment">// namespace gnode</span></div>
+<div class="ttc" id="aclassgnode_1_1Logger_html_a49018a60cb90359ad2f9a073b0af11c7"><div class="ttname"><a href="classgnode_1_1Logger.html#a49018a60cb90359ad2f9a073b0af11c7">gnode::Logger::instance</a></div><div class="ttdeci">static std::shared_ptr&lt; spdlog::logger &gt; instance</div><div class="ttdef"><b>Definition</b> logger.hpp:64</div></div>
 <div class="ttc" id="aclassgnode_1_1Logger_html_a4ba03e5c0a0fa09f45117d53c648bf9b"><div class="ttname"><a href="classgnode_1_1Logger.html#a4ba03e5c0a0fa09f45117d53c648bf9b">gnode::Logger::Logger</a></div><div class="ttdeci">Logger()=default</div></div>
 <div class="ttc" id="aclassgnode_1_1Logger_html_ab67dedd357837b107110708123c34fdc"><div class="ttname"><a href="classgnode_1_1Logger.html#ab67dedd357837b107110708123c34fdc">gnode::Logger::log</a></div><div class="ttdeci">static std::shared_ptr&lt; spdlog::logger &gt; &amp; log()</div><div class="ttdoc">Retrieves the singleton instance of the logger.</div></div>
 <div class="ttc" id="aclassgnode_1_1Logger_html_ab7fa8bd30a64dd5e088873f0e0b43511"><div class="ttname"><a href="classgnode_1_1Logger.html#ab7fa8bd30a64dd5e088873f0e0b43511">gnode::Logger::Logger</a></div><div class="ttdeci">Logger(const Logger &amp;)=delete</div></div>

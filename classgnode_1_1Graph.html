@@ -167,9 +167,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:abd7c3e273a80cda765e94205b6825273"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the upstream connectivity of the graph.  <br /></td></tr>
 <tr class="memitem:ad28ca6b8ca33aa670fafbab4fe90a01a" id="r_ad28ca6b8ca33aa670fafbab4fe90a01a"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad28ca6b8ca33aa670fafbab4fe90a01a">get_connectivity_upstream</a> (const std::string &amp;node_id) const</td></tr>
 <tr class="memdesc:ad28ca6b8ca33aa670fafbab4fe90a01a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the upstream nodes connected to a node.  <br /></td></tr>
-<tr class="memitem:a5ac468d24eab71e1f8e2e3ad69d58e96" id="r_a5ac468d24eab71e1f8e2e3ad69d58e96"><td class="memItemLeft" align="right" valign="top">unsigned int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5ac468d24eab71e1f8e2e3ad69d58e96">get_id_count</a> () const</td></tr>
-<tr class="memdesc:a5ac468d24eab71e1f8e2e3ad69d58e96"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current count of unique identifiers.  <br /></td></tr>
-<tr class="memitem:aa80969581a8d58ad7bde207d92f72fb9" id="r_aa80969581a8d58ad7bde207d92f72fb9"><td class="memItemLeft" align="right" valign="top">unsigned int *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa80969581a8d58ad7bde207d92f72fb9">get_id_count_ref</a> ()</td></tr>
+<tr class="memitem:a287f22f5e9d40464a9949ece2c3feab7" id="r_a287f22f5e9d40464a9949ece2c3feab7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="graph_8hpp.html#a91ad9478d81a7aaf2593e8d9c3d06a14">uint</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a287f22f5e9d40464a9949ece2c3feab7">get_id_count</a> () const</td></tr>
+<tr class="memdesc:a287f22f5e9d40464a9949ece2c3feab7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current count of unique identifiers.  <br /></td></tr>
+<tr class="memitem:a22c1c44fb8515712ba23cb5e40f50525" id="r_a22c1c44fb8515712ba23cb5e40f50525"><td class="memItemLeft" align="right" valign="top"><a class="el" href="graph_8hpp.html#a91ad9478d81a7aaf2593e8d9c3d06a14">uint</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a22c1c44fb8515712ba23cb5e40f50525">get_id_count_ref</a> ()</td></tr>
 <tr class="memitem:a8d009b6c0567c919756e622d5301a272" id="r_a8d009b6c0567c919756e622d5301a272"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; <a class="el" href="structgnode_1_1Link.html">Link</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d009b6c0567c919756e622d5301a272">get_links</a> () const</td></tr>
 <tr class="memdesc:a8d009b6c0567c919756e622d5301a272"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the link storage.  <br /></td></tr>
 <tr class="memitem:a06f10897b0d1987ba7180a6af14aa6dd" id="r_a06f10897b0d1987ba7180a6af14aa6dd"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structgnode_1_1LinkView.html">LinkView</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06f10897b0d1987ba7180a6af14aa6dd">get_link_views</a> (const std::string &amp;node_id) const</td></tr>
@@ -179,29 +179,27 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:abc8dbe305fa98e66d8d68a4eef03d8e4" id="r_abc8dbe305fa98e66d8d68a4eef03d8e4"><td class="memTemplParams" colspan="2">template&lt;typename T = Node&gt; </td></tr>
 <tr class="memitem:abc8dbe305fa98e66d8d68a4eef03d8e4 template"><td class="memItemLeft" align="right" valign="top">T *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc8dbe305fa98e66d8d68a4eef03d8e4">get_node_ref_by_id</a> (const std::string &amp;node_id) const</td></tr>
 <tr class="memdesc:abc8dbe305fa98e66d8d68a4eef03d8e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a pointer to a node by its ID.  <br /></td></tr>
-<tr class="memitem:a5b9ce5de1e6b77857b984940b3f218e9" id="r_a5b9ce5de1e6b77857b984940b3f218e9"><td class="memItemLeft" align="right" valign="top">const std::map&lt; std::string, std::shared_ptr&lt; <a class="el" href="classgnode_1_1Node.html">Node</a> &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b9ce5de1e6b77857b984940b3f218e9">get_nodes</a> () const</td></tr>
-<tr class="memdesc:a5b9ce5de1e6b77857b984940b3f218e9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a reference to the nodes map.  <br /></td></tr>
-<tr class="memitem:a8f38b571c37dcb550742fcad007ff5ed" id="r_a8f38b571c37dcb550742fcad007ff5ed"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f38b571c37dcb550742fcad007ff5ed">get_nodes_to_update</a> (const std::vector&lt; std::string &gt; &amp;node_ids) const</td></tr>
-<tr class="memdesc:a8f38b571c37dcb550742fcad007ff5ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get node list for update priority.  <br /></td></tr>
-<tr class="memitem:a372328039d61e29b1567bb19cd0cd6a2" id="r_a372328039d61e29b1567bb19cd0cd6a2"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a372328039d61e29b1567bb19cd0cd6a2">get_nodes_to_update</a> (const std::string &amp;node_id) const</td></tr>
+<tr class="memitem:aa021388dff616ad1bbbaec49da2048c5" id="r_aa021388dff616ad1bbbaec49da2048c5"><td class="memItemLeft" align="right" valign="top">const std::map&lt; std::string, std::shared_ptr&lt; <a class="el" href="classgnode_1_1Node.html">Node</a> &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa021388dff616ad1bbbaec49da2048c5">get_nodes</a> ()</td></tr>
+<tr class="memdesc:aa021388dff616ad1bbbaec49da2048c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a reference to the nodes map.  <br /></td></tr>
+<tr class="memitem:a654f078aa0282c8580d855f3990fe94d" id="r_a654f078aa0282c8580d855f3990fe94d"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a654f078aa0282c8580d855f3990fe94d">get_nodes_to_update</a> (const std::vector&lt; std::string &gt; &amp;node_ids)</td></tr>
+<tr class="memdesc:a654f078aa0282c8580d855f3990fe94d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get node list for update priority.  <br /></td></tr>
+<tr class="memitem:a3f645009a273a3e6cf948ba971786b48" id="r_a3f645009a273a3e6cf948ba971786b48"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f645009a273a3e6cf948ba971786b48">get_nodes_to_update</a> (const std::string &amp;node_id)</td></tr>
 <tr class="memitem:a446d54e7429fd4e8250be625aa98d0e2" id="r_a446d54e7429fd4e8250be625aa98d0e2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a446d54e7429fd4e8250be625aa98d0e2">has_cycle</a> () const</td></tr>
 <tr class="memdesc:a446d54e7429fd4e8250be625aa98d0e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks whether the graph contains a cycle.  <br /></td></tr>
-<tr class="memitem:a4c70eb369b696135d59263f08e4b22ff" id="r_a4c70eb369b696135d59263f08e4b22ff"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c70eb369b696135d59263f08e4b22ff">is_node_id_available</a> (const std::string &amp;node_id) const</td></tr>
-<tr class="memdesc:a4c70eb369b696135d59263f08e4b22ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if a node ID is available in the graph.  <br /></td></tr>
+<tr class="memitem:a49f904ceace75a70d58f8047a71c8cb2" id="r_a49f904ceace75a70d58f8047a71c8cb2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49f904ceace75a70d58f8047a71c8cb2">is_node_id_available</a> (const std::string &amp;node_id)</td></tr>
+<tr class="memdesc:a49f904ceace75a70d58f8047a71c8cb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if a node ID is available in the graph.  <br /></td></tr>
 <tr class="memitem:acc097cff980d014a25b7cc0cd4f06a4e" id="r_acc097cff980d014a25b7cc0cd4f06a4e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc097cff980d014a25b7cc0cd4f06a4e">is_reachable</a> (const std::string &amp;start, const std::string &amp;target, std::unordered_set&lt; std::string &gt; visited={}) const</td></tr>
 <tr class="memdesc:acc097cff980d014a25b7cc0cd4f06a4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks whether a target node is reachable from a start node.  <br /></td></tr>
 <tr class="memitem:a8e9e53b7b9d9b972a55f1e248ca7d4ac" id="r_a8e9e53b7b9d9b972a55f1e248ca7d4ac"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e9e53b7b9d9b972a55f1e248ca7d4ac">post_update</a> ()</td></tr>
 <tr class="memdesc:a8e9e53b7b9d9b972a55f1e248ca7d4ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Method called after the graph update process is completed.  <br /></td></tr>
-<tr class="memitem:a778175da1af0f6603473491e78c28ac8" id="r_a778175da1af0f6603473491e78c28ac8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a778175da1af0f6603473491e78c28ac8">on_node_port_removed</a> (const std::string &amp;node_id, int port_index)</td></tr>
-<tr class="memdesc:a778175da1af0f6603473491e78c28ac8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Notify the graph that a port index was removed from one of its nodes so incident links can be removed or shifted cleanly.  <br /></td></tr>
-<tr class="memitem:aa5e2de959eaceb2f0cb90027fa84531f" id="r_aa5e2de959eaceb2f0cb90027fa84531f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5e2de959eaceb2f0cb90027fa84531f">print</a> () const</td></tr>
-<tr class="memdesc:aa5e2de959eaceb2f0cb90027fa84531f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print the current graph structure.  <br /></td></tr>
+<tr class="memitem:a31d979ddee434a4ff4b21d6c5dccfb0e" id="r_a31d979ddee434a4ff4b21d6c5dccfb0e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31d979ddee434a4ff4b21d6c5dccfb0e">print</a> ()</td></tr>
+<tr class="memdesc:a31d979ddee434a4ff4b21d6c5dccfb0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print the current graph structure.  <br /></td></tr>
 <tr class="memitem:a50fd9fc67f99cce1dfbb7860a880c255" id="r_a50fd9fc67f99cce1dfbb7860a880c255"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a50fd9fc67f99cce1dfbb7860a880c255">remove_node</a> (const std::string &amp;<a class="el" href="#a2dcc4d5e3f8ba7f5ecadfb92f2c36e34">id</a>)</td></tr>
 <tr class="memdesc:a50fd9fc67f99cce1dfbb7860a880c255"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove a node from the graph by its ID.  <br /></td></tr>
 <tr class="memitem:a1265ce7c6cfcf3ded45e7be3a52a33d4" id="r_a1265ce7c6cfcf3ded45e7be3a52a33d4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1265ce7c6cfcf3ded45e7be3a52a33d4">set_id</a> (const std::string &amp;new_id)</td></tr>
 <tr class="memdesc:a1265ce7c6cfcf3ded45e7be3a52a33d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the graph ID.  <br /></td></tr>
-<tr class="memitem:a57d4b6383a335c73380743261d6eae31" id="r_a57d4b6383a335c73380743261d6eae31"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57d4b6383a335c73380743261d6eae31">set_id_count</a> (unsigned int new_id_count)</td></tr>
-<tr class="memdesc:a57d4b6383a335c73380743261d6eae31"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the current count of unique identifiers.  <br /></td></tr>
+<tr class="memitem:ae5cc97cc65c4db92ceae28d3e5228d3b" id="r_ae5cc97cc65c4db92ceae28d3e5228d3b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae5cc97cc65c4db92ceae28d3e5228d3b">set_id_count</a> (<a class="el" href="graph_8hpp.html#a91ad9478d81a7aaf2593e8d9c3d06a14">uint</a> new_id_count)</td></tr>
+<tr class="memdesc:ae5cc97cc65c4db92ceae28d3e5228d3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the current count of unique identifiers.  <br /></td></tr>
 <tr class="memitem:ad2494bad4848457bebe27132d55f4b94" id="r_ad2494bad4848457bebe27132d55f4b94"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2494bad4848457bebe27132d55f4b94">topological_sort</a> (const std::vector&lt; std::string &gt; &amp;dirty_node_ids) const</td></tr>
 <tr class="memdesc:ad2494bad4848457bebe27132d55f4b94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kahn's algorithm for node sorting for update priority.  <br /></td></tr>
 <tr class="memitem:a0c918aba38c03de51fe09ad40be0abb7" id="r_a0c918aba38c03de51fe09ad40be0abb7"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c918aba38c03de51fe09ad40be0abb7">update</a> ()</td></tr>
@@ -228,12 +226,8 @@ Public Attributes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:a974bcec61082ce72bb40b1831b086374" id="r_a974bcec61082ce72bb40b1831b086374"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a974bcec61082ce72bb40b1831b086374">plan_update_nodes</a> (const std::vector&lt; std::string &gt; &amp;node_ids, bool all, bool throw_on_cycle) const</td></tr>
-<tr class="memdesc:a974bcec61082ce72bb40b1831b086374"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the ordered execution plan for a full or selective update.  <br /></td></tr>
 <tr class="memitem:ac05348aaf9e9d0f29e0e97f6d5d7578e" id="r_ac05348aaf9e9d0f29e0e97f6d5d7578e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac05348aaf9e9d0f29e0e97f6d5d7578e">execute_parallel</a> (const std::vector&lt; std::string &gt; &amp;dirty_node_ids, size_t num_threads=0)</td></tr>
 <tr class="memdesc:ac05348aaf9e9d0f29e0e97f6d5d7578e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execute a set of dirty nodes concurrently using task-based dependency counting.  <br /></td></tr>
-<tr class="memitem:a3d955271b6db351e16a938f18da98f2d" id="r_a3d955271b6db351e16a938f18da98f2d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d955271b6db351e16a938f18da98f2d">execute_parallel</a> (const std::vector&lt; std::string &gt; &amp;dirty_node_ids, const <a class="el" href="structgnode_1_1ExecuteOptions.html">ExecuteOptions</a> &amp;options)</td></tr>
-<tr class="memdesc:a3d955271b6db351e16a938f18da98f2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Execute a set of dirty nodes concurrently using explicit execution options (optional persistent thread pool and per-run cancellation).  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -244,8 +238,8 @@ Protected Attributes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:acaf83f67bd764f9ddf81ca509becde83" id="r_acaf83f67bd764f9ddf81ca509becde83"><td class="memItemLeft" align="right" valign="top">unsigned int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acaf83f67bd764f9ddf81ca509becde83">id_count</a> = 0</td></tr>
-<tr class="memdesc:acaf83f67bd764f9ddf81ca509becde83"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keep track of unique identifiers.  <br /></td></tr>
+<tr class="memitem:a3bf5b371263e4debf0c53f9f389d70b9" id="r_a3bf5b371263e4debf0c53f9f389d70b9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="graph_8hpp.html#a91ad9478d81a7aaf2593e8d9c3d06a14">uint</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3bf5b371263e4debf0c53f9f389d70b9">id_count</a> = 0</td></tr>
+<tr class="memdesc:a3bf5b371263e4debf0c53f9f389d70b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keep track of unique identifiers.  <br /></td></tr>
 <tr class="memitem:a2dcc4d5e3f8ba7f5ecadfb92f2c36e34" id="r_a2dcc4d5e3f8ba7f5ecadfb92f2c36e34"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2dcc4d5e3f8ba7f5ecadfb92f2c36e34">id</a> = &quot;&quot;</td></tr>
 <tr class="memdesc:a2dcc4d5e3f8ba7f5ecadfb92f2c36e34"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classgnode_1_1Graph.html" title="The Graph class provides methods for manipulating nodes and connections in a directed graph structure...">Graph</a> id.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -465,39 +459,8 @@ template&lt;typename U, typename... Args&gt; </div>
 
 </div>
 </div>
-<a id="a3d955271b6db351e16a938f18da98f2d" name="a3d955271b6db351e16a938f18da98f2d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3d955271b6db351e16a938f18da98f2d">&#9670;&#160;</a></span>execute_parallel() <span class="overload">[1/2]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">virtual void gnode::Graph::execute_parallel </td>
-          <td>(</td>
-          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>dirty_node_ids</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const <a class="el" href="structgnode_1_1ExecuteOptions.html">ExecuteOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>options</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Execute a set of dirty nodes concurrently using explicit execution options (optional persistent thread pool and per-run cancellation). </p>
-
-</div>
-</div>
 <a id="ac05348aaf9e9d0f29e0e97f6d5d7578e" name="ac05348aaf9e9d0f29e0e97f6d5d7578e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac05348aaf9e9d0f29e0e97f6d5d7578e">&#9670;&#160;</a></span>execute_parallel() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac05348aaf9e9d0f29e0e97f6d5d7578e">&#9670;&#160;</a></span>execute_parallel()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -714,8 +677,8 @@ template&lt;typename U, typename... Args&gt; </div>
 
 </div>
 </div>
-<a id="a5ac468d24eab71e1f8e2e3ad69d58e96" name="a5ac468d24eab71e1f8e2e3ad69d58e96"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5ac468d24eab71e1f8e2e3ad69d58e96">&#9670;&#160;</a></span>get_id_count()</h2>
+<a id="a287f22f5e9d40464a9949ece2c3feab7" name="a287f22f5e9d40464a9949ece2c3feab7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a287f22f5e9d40464a9949ece2c3feab7">&#9670;&#160;</a></span>get_id_count()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -724,7 +687,7 @@ template&lt;typename U, typename... Args&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">unsigned int gnode::Graph::get_id_count </td>
+          <td class="memname"><a class="el" href="graph_8hpp.html#a91ad9478d81a7aaf2593e8d9c3d06a14">uint</a> gnode::Graph::get_id_count </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -742,8 +705,8 @@ template&lt;typename U, typename... Args&gt; </div>
 
 </div>
 </div>
-<a id="aa80969581a8d58ad7bde207d92f72fb9" name="aa80969581a8d58ad7bde207d92f72fb9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa80969581a8d58ad7bde207d92f72fb9">&#9670;&#160;</a></span>get_id_count_ref()</h2>
+<a id="a22c1c44fb8515712ba23cb5e40f50525" name="a22c1c44fb8515712ba23cb5e40f50525"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a22c1c44fb8515712ba23cb5e40f50525">&#9670;&#160;</a></span>get_id_count_ref()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -752,7 +715,7 @@ template&lt;typename U, typename... Args&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">unsigned int * gnode::Graph::get_id_count_ref </td>
+          <td class="memname"><a class="el" href="graph_8hpp.html#a91ad9478d81a7aaf2593e8d9c3d06a14">uint</a> * gnode::Graph::get_id_count_ref </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -899,8 +862,8 @@ template&lt;typename T = Node&gt; </div>
 
 </div>
 </div>
-<a id="a5b9ce5de1e6b77857b984940b3f218e9" name="a5b9ce5de1e6b77857b984940b3f218e9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5b9ce5de1e6b77857b984940b3f218e9">&#9670;&#160;</a></span>get_nodes()</h2>
+<a id="aa021388dff616ad1bbbaec49da2048c5" name="aa021388dff616ad1bbbaec49da2048c5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa021388dff616ad1bbbaec49da2048c5">&#9670;&#160;</a></span>get_nodes()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -912,7 +875,7 @@ template&lt;typename T = Node&gt; </div>
           <td class="memname">const std::map&lt; std::string, std::shared_ptr&lt; <a class="el" href="classgnode_1_1Node.html">Node</a> &gt; &gt; &amp; gnode::Graph::get_nodes </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
+          <td></td>
         </tr>
       </table>
   </td>
@@ -927,8 +890,8 @@ template&lt;typename T = Node&gt; </div>
 
 </div>
 </div>
-<a id="a372328039d61e29b1567bb19cd0cd6a2" name="a372328039d61e29b1567bb19cd0cd6a2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a372328039d61e29b1567bb19cd0cd6a2">&#9670;&#160;</a></span>get_nodes_to_update() <span class="overload">[1/2]</span></h2>
+<a id="a3f645009a273a3e6cf948ba971786b48" name="a3f645009a273a3e6cf948ba971786b48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f645009a273a3e6cf948ba971786b48">&#9670;&#160;</a></span>get_nodes_to_update() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -937,15 +900,15 @@ template&lt;typename T = Node&gt; </div>
           <td class="memname">std::vector&lt; std::string &gt; gnode::Graph::get_nodes_to_update </td>
           <td>(</td>
           <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>node_id</em></span></td><td>)</td>
-          <td> const</td>
+          <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a8f38b571c37dcb550742fcad007ff5ed" name="a8f38b571c37dcb550742fcad007ff5ed"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8f38b571c37dcb550742fcad007ff5ed">&#9670;&#160;</a></span>get_nodes_to_update() <span class="overload">[2/2]</span></h2>
+<a id="a654f078aa0282c8580d855f3990fe94d" name="a654f078aa0282c8580d855f3990fe94d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a654f078aa0282c8580d855f3990fe94d">&#9670;&#160;</a></span>get_nodes_to_update() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -954,7 +917,7 @@ template&lt;typename T = Node&gt; </div>
           <td class="memname">std::vector&lt; std::string &gt; gnode::Graph::get_nodes_to_update </td>
           <td>(</td>
           <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>node_ids</em></span></td><td>)</td>
-          <td> const</td>
+          <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -986,8 +949,8 @@ template&lt;typename T = Node&gt; </div>
 
 </div>
 </div>
-<a id="a4c70eb369b696135d59263f08e4b22ff" name="a4c70eb369b696135d59263f08e4b22ff"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4c70eb369b696135d59263f08e4b22ff">&#9670;&#160;</a></span>is_node_id_available()</h2>
+<a id="a49f904ceace75a70d58f8047a71c8cb2" name="a49f904ceace75a70d58f8047a71c8cb2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49f904ceace75a70d58f8047a71c8cb2">&#9670;&#160;</a></span>is_node_id_available()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -996,7 +959,7 @@ template&lt;typename T = Node&gt; </div>
           <td class="memname">bool gnode::Graph::is_node_id_available </td>
           <td>(</td>
           <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>node_id</em></span></td><td>)</td>
-          <td> const</td>
+          <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1142,65 +1105,6 @@ false If the connection failed. </dd></dl>
 
 </div>
 </div>
-<a id="a778175da1af0f6603473491e78c28ac8" name="a778175da1af0f6603473491e78c28ac8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a778175da1af0f6603473491e78c28ac8">&#9670;&#160;</a></span>on_node_port_removed()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void gnode::Graph::on_node_port_removed </td>
-          <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>node_id</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>port_index</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Notify the graph that a port index was removed from one of its nodes so incident links can be removed or shifted cleanly. </p>
-
-</div>
-</div>
-<a id="a974bcec61082ce72bb40b1831b086374" name="a974bcec61082ce72bb40b1831b086374"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a974bcec61082ce72bb40b1831b086374">&#9670;&#160;</a></span>plan_update_nodes()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::vector&lt; std::string &gt; gnode::Graph::plan_update_nodes </td>
-          <td>(</td>
-          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>node_ids</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>all</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>throw_on_cycle</em></span>&#160;) const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Compute the ordered execution plan for a full or selective update. </p>
-
-</div>
-</div>
 <a id="a8e9e53b7b9d9b972a55f1e248ca7d4ac" name="a8e9e53b7b9d9b972a55f1e248ca7d4ac"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8e9e53b7b9d9b972a55f1e248ca7d4ac">&#9670;&#160;</a></span>post_update()</h2>
 
@@ -1229,8 +1133,8 @@ false If the connection failed. </dd></dl>
 
 </div>
 </div>
-<a id="aa5e2de959eaceb2f0cb90027fa84531f" name="aa5e2de959eaceb2f0cb90027fa84531f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa5e2de959eaceb2f0cb90027fa84531f">&#9670;&#160;</a></span>print()</h2>
+<a id="a31d979ddee434a4ff4b21d6c5dccfb0e" name="a31d979ddee434a4ff4b21d6c5dccfb0e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a31d979ddee434a4ff4b21d6c5dccfb0e">&#9670;&#160;</a></span>print()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1239,7 +1143,7 @@ false If the connection failed. </dd></dl>
           <td class="memname">void gnode::Graph::print </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
+          <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1423,8 +1327,8 @@ false If the disconnection failed. </dd></dl>
 
 </div>
 </div>
-<a id="a57d4b6383a335c73380743261d6eae31" name="a57d4b6383a335c73380743261d6eae31"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a57d4b6383a335c73380743261d6eae31">&#9670;&#160;</a></span>set_id_count()</h2>
+<a id="ae5cc97cc65c4db92ceae28d3e5228d3b" name="ae5cc97cc65c4db92ceae28d3e5228d3b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae5cc97cc65c4db92ceae28d3e5228d3b">&#9670;&#160;</a></span>set_id_count()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1435,7 +1339,7 @@ false If the disconnection failed. </dd></dl>
         <tr>
           <td class="memname">void gnode::Graph::set_id_count </td>
           <td>(</td>
-          <td class="paramtype">unsigned int</td>          <td class="paramname"><span class="paramname"><em>new_id_count</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="graph_8hpp.html#a91ad9478d81a7aaf2593e8d9c3d06a14">uint</a></td>          <td class="paramname"><span class="paramname"><em>new_id_count</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -1742,9 +1646,8 @@ false If the disconnection failed. </dd></dl>
 <p>Subscribed callbacks receive:</p><ol type="1">
 <li>The ID of the node currently being updated.</li>
 <li>The full sorted list of node IDs scheduled for this update pass.</li>
-<li>A boolean: true if triggered before the node's update, false if after.</li>
+<li>A boolean: true if triggered before the node's update, false if after. </li>
 </ol>
-<p>During parallel updates, callbacks run on worker threads while the event mutex is held; subscribers must be thread-safe and non-blocking. </p>
 
 </div>
 </div>
@@ -1772,8 +1675,8 @@ false If the disconnection failed. </dd></dl>
 
 </div>
 </div>
-<a id="acaf83f67bd764f9ddf81ca509becde83" name="acaf83f67bd764f9ddf81ca509becde83"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acaf83f67bd764f9ddf81ca509becde83">&#9670;&#160;</a></span>id_count</h2>
+<a id="a3bf5b371263e4debf0c53f9f389d70b9" name="a3bf5b371263e4debf0c53f9f389d70b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3bf5b371263e4debf0c53f9f389d70b9">&#9670;&#160;</a></span>id_count</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1782,7 +1685,7 @@ false If the disconnection failed. </dd></dl>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">unsigned int gnode::Graph::id_count = 0</td>
+          <td class="memname"><a class="el" href="graph_8hpp.html#a91ad9478d81a7aaf2593e8d9c3d06a14">uint</a> gnode::Graph::id_count = 0</td>
         </tr>
       </table>
   </td>

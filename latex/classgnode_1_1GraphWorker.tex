@@ -23,10 +23,6 @@ struct \mbox{\hyperlink{structgnode_1_1GraphWorker_1_1CallbackState}{Callback\+S
 \item 
 \mbox{\hyperlink{classgnode_1_1GraphWorker_adcc54c18f947a42c0fb441ad1f2e6fc2}{\texorpdfstring{$\sim$}{\string~}\+Graph\+Worker}} ()
 \item 
-\mbox{\hyperlink{classgnode_1_1GraphWorker_ad9b94c4916e4b5f9eb5e4edd2739cd30}{Graph\+Worker}} (const Graph\+Worker \&)=delete
-\item 
-\mbox{\hyperlink{classgnode_1_1GraphWorker_af11cef3b6443052d8651f706eb0b0ec2}{Graph\+Worker}} \& \mbox{\hyperlink{classgnode_1_1GraphWorker_acf34be9d79fdbda05d7a988ecbc7a2a9}{operator=}} (const \mbox{\hyperlink{classgnode_1_1GraphWorker_af11cef3b6443052d8651f706eb0b0ec2}{Graph\+Worker}} \&)=delete
-\item 
 bool \mbox{\hyperlink{classgnode_1_1GraphWorker_a46ccd3ed35470fa4ee8f79f11b163c20}{request}} (\mbox{\hyperlink{classgnode_1_1Graph}{Graph}} \&\mbox{\hyperlink{classgnode_1_1GraphWorker_aa7af2ce41ed72e2ac452e36df2b873f8}{graph}}, const std\+::vector$<$ std\+::string $>$ \texorpdfstring{$\ast$}{*}p\+\_\+node\+\_\+ids=nullptr)
 \begin{DoxyCompactList}\small\item\em Queues the specified nodes and their downstream dependencies, or the whole graph if p\+\_\+node\+\_\+ids is null. \end{DoxyCompactList}\item 
 void \mbox{\hyperlink{classgnode_1_1GraphWorker_a459c0b6131338b264659564caeb06a44}{stop}} ()
@@ -43,13 +39,7 @@ void \mbox{\hyperlink{classgnode_1_1GraphWorker_a177459d39280352276089b4107ca5c0
 \begin{DoxyCompactItemize}
 \item 
 static bool \mbox{\hyperlink{classgnode_1_1GraphWorker_a993338a7997e1b25e1ae3780121c5fbc}{in\+\_\+worker\+\_\+thread}} ()
-\begin{DoxyCompactList}\small\item\em Returns whether the current thread is an update/worker thread. \end{DoxyCompactList}\item 
-static void \mbox{\hyperlink{classgnode_1_1GraphWorker_a0775fdb586e5864003ab738fe05bf3fb}{set\+\_\+enabled}} (std\+::function$<$ bool()$>$ callback)
-\begin{DoxyCompactList}\small\item\em Thread-\/safe setters for static hooks. \end{DoxyCompactList}\item 
-static void \mbox{\hyperlink{classgnode_1_1GraphWorker_adcc639feb795da0f8071d0cc676e0d97}{set\+\_\+post\+\_\+to\+\_\+caller}} (std\+::function$<$ void(std\+::function$<$ void()$>$)$>$ callback)
-\item 
-static void \mbox{\hyperlink{classgnode_1_1GraphWorker_a793c559cbd9007eb6e9f134a0455653d}{set\+\_\+thread\+\_\+setup}} (std\+::function$<$ void()$>$ callback)
-\end{DoxyCompactItemize}
+\begin{DoxyCompactList}\small\item\em Returns whether the current thread is an update/worker thread. \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Public Attributes}
 \begin{DoxyCompactItemize}
 \item 
@@ -73,17 +63,11 @@ bool \mbox{\hyperlink{classgnode_1_1GraphWorker_a9f67ad9e116b4cabf341bb8a1b9c6f1
 \item 
 void \mbox{\hyperlink{classgnode_1_1GraphWorker_a1ea27233d357bd91616d2605337a6e03}{end\+\_\+pass}} ()
 \item 
-\mbox{\hyperlink{classgnode_1_1ThreadPool}{Thread\+Pool}} \& \mbox{\hyperlink{classgnode_1_1GraphWorker_afa205a97d766746bc3d2a31ef189a338}{ensure\+\_\+pool}} ()
-\item 
 std\+::deque$<$ \mbox{\hyperlink{structgnode_1_1GraphWorker_1_1Job}{Job}} $>$\+::iterator \mbox{\hyperlink{classgnode_1_1GraphWorker_ab7e05834cb4476e78b68b92b86524755}{find\+\_\+job}} (const \mbox{\hyperlink{classgnode_1_1Graph}{Graph}} \&\mbox{\hyperlink{classgnode_1_1GraphWorker_aa7af2ce41ed72e2ac452e36df2b873f8}{graph}})
-\item 
-void \mbox{\hyperlink{classgnode_1_1GraphWorker_ad73ad5147514b6bc807f53943641b54a}{notify\+\_\+held\+\_\+state}} (bool should\+\_\+be\+\_\+held)
 \item 
 void \mbox{\hyperlink{classgnode_1_1GraphWorker_abbe59db3c72517fab488b9a746e78be0}{schedule\+\_\+start\+\_\+next}} ()
 \item 
 void \mbox{\hyperlink{classgnode_1_1GraphWorker_ad44bee9970620335e432377126ff482d}{start\+\_\+next}} ()
-\item 
-void \mbox{\hyperlink{classgnode_1_1GraphWorker_a8d9a1440f4c8458c5c4677cac5365147}{stop\+\_\+internal}} (bool reschedule)
 \end{DoxyCompactItemize}
 \doxysubsubsection*{Private Attributes}
 \begin{DoxyCompactItemize}
@@ -98,15 +82,11 @@ std\+::set$<$ std\+::string $>$ \mbox{\hyperlink{classgnode_1_1GraphWorker_a3653
 \item 
 std\+::exception\+\_\+ptr \mbox{\hyperlink{classgnode_1_1GraphWorker_aa61ae5e9d9b5daec0abafb6a3a7d2810}{error}}
 \item 
-std\+::unique\+\_\+ptr$<$ \mbox{\hyperlink{classgnode_1_1ThreadPool}{Thread\+Pool}} $>$ \mbox{\hyperlink{classgnode_1_1GraphWorker_af59fcba252beee2154f4c96cd58fabd6}{pool}}
-\item 
 std\+::thread \mbox{\hyperlink{classgnode_1_1GraphWorker_a8f7d280b57a567c349e962f34dcad1fe}{thread}}
 \item 
 bool \mbox{\hyperlink{classgnode_1_1GraphWorker_a1643eb46301a6da33a61e8359bd63b0f}{start\+\_\+next\+\_\+pending}} = false
 \item 
 bool \mbox{\hyperlink{classgnode_1_1GraphWorker_a7a6107da5469df123dcb5ee729800afc}{held}} = false
-\item 
-bool \mbox{\hyperlink{classgnode_1_1GraphWorker_a629276be30f820ed4e9194da9f9c1b3d}{held\+\_\+notified}} = false
 \item 
 std\+::shared\+\_\+ptr$<$ \mbox{\hyperlink{structgnode_1_1GraphWorker_1_1CallbackState}{Callback\+State}} $>$ \mbox{\hyperlink{classgnode_1_1GraphWorker_aea3c16d0908718a38ec6a71ed4bca963}{callback\+\_\+state}}
 \item 
@@ -116,16 +96,11 @@ std\+::atomic$<$ bool $>$ \mbox{\hyperlink{classgnode_1_1GraphWorker_a241f2851a2
 \item 
 std\+::atomic$<$ int $>$ \mbox{\hyperlink{classgnode_1_1GraphWorker_a9efb46cf81643520053f0883874df6d3}{pass}} = 0
 \item 
+std\+::atomic$<$ bool $>$ \mbox{\hyperlink{classgnode_1_1GraphWorker_a57468246ba9f4f6eede5b0ebd3143248}{is\+\_\+finishing}} = false
+\item 
 std\+::mutex \mbox{\hyperlink{classgnode_1_1GraphWorker_a08b85b62da3df45a82b6228a83988b21}{flush\+\_\+mutex}}
 \item 
-int \mbox{\hyperlink{classgnode_1_1GraphWorker_af244a1f8c4f03d5fba877957419db4d6}{finish\+\_\+depth}} = 0
-\item 
 std\+::vector$<$ std\+::function$<$ void()$>$ $>$ \mbox{\hyperlink{classgnode_1_1GraphWorker_a01a81556027ba6b499a267a92d35993d}{flush\+\_\+callbacks}}
-\end{DoxyCompactItemize}
-\doxysubsubsection*{Static Private Attributes}
-\begin{DoxyCompactItemize}
-\item 
-static std\+::mutex \mbox{\hyperlink{classgnode_1_1GraphWorker_afdf2046915723adacdc2027f722da42c}{hooks\+\_\+mutex}}
 \end{DoxyCompactItemize}
 
 
@@ -137,7 +112,7 @@ Updates graphs on dedicated background threads, orchestrating request debouncing
 \doxysubsection{Constructor \& Destructor Documentation}
 \Hypertarget{classgnode_1_1GraphWorker_af11cef3b6443052d8651f706eb0b0ec2}\index{gnode::GraphWorker@{gnode::GraphWorker}!GraphWorker@{GraphWorker}}
 \index{GraphWorker@{GraphWorker}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{GraphWorker()}{GraphWorker()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+\doxysubsubsection{\texorpdfstring{GraphWorker()}{GraphWorker()}}
 {\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_af11cef3b6443052d8651f706eb0b0ec2} 
 gnode\+::\+Graph\+Worker\+::\+Graph\+Worker (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
 
@@ -146,12 +121,6 @@ gnode\+::\+Graph\+Worker\+::\+Graph\+Worker (\begin{DoxyParamCaption}{}{}\end{Do
 \doxysubsubsection{\texorpdfstring{\texorpdfstring{$\sim$}{\string~}GraphWorker()}{\string~GraphWorker()}}
 {\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_adcc54c18f947a42c0fb441ad1f2e6fc2} 
 gnode\+::\+Graph\+Worker\+::\texorpdfstring{$\sim$}{\string~}\+Graph\+Worker (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
-
-\Hypertarget{classgnode_1_1GraphWorker_ad9b94c4916e4b5f9eb5e4edd2739cd30}\index{gnode::GraphWorker@{gnode::GraphWorker}!GraphWorker@{GraphWorker}}
-\index{GraphWorker@{GraphWorker}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{GraphWorker()}{GraphWorker()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
-{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_ad9b94c4916e4b5f9eb5e4edd2739cd30} 
-gnode\+::\+Graph\+Worker\+::\+Graph\+Worker (\begin{DoxyParamCaption}\item[{const Graph\+Worker \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
 
 
 
@@ -179,12 +148,6 @@ bool gnode\+::\+Graph\+Worker\+::check\+\_\+cancel (\begin{DoxyParamCaption}\ite
 \doxysubsubsection{\texorpdfstring{end\_pass()}{end\_pass()}}
 {\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_a1ea27233d357bd91616d2605337a6e03} 
 void gnode\+::\+Graph\+Worker\+::end\+\_\+pass (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
-
-\Hypertarget{classgnode_1_1GraphWorker_afa205a97d766746bc3d2a31ef189a338}\index{gnode::GraphWorker@{gnode::GraphWorker}!ensure\_pool@{ensure\_pool}}
-\index{ensure\_pool@{ensure\_pool}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{ensure\_pool()}{ensure\_pool()}}
-{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_afa205a97d766746bc3d2a31ef189a338} 
-\mbox{\hyperlink{classgnode_1_1ThreadPool}{Thread\+Pool}} \& gnode\+::\+Graph\+Worker\+::ensure\+\_\+pool (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
 
 \Hypertarget{classgnode_1_1GraphWorker_ab7e05834cb4476e78b68b92b86524755}\index{gnode::GraphWorker@{gnode::GraphWorker}!find\_job@{find\_job}}
 \index{find\_job@{find\_job}!gnode::GraphWorker@{gnode::GraphWorker}}
@@ -225,18 +188,6 @@ bool gnode\+::\+Graph\+Worker\+::in\+\_\+worker\+\_\+thread (\begin{DoxyParamCap
 
 Returns whether the current thread is an update/worker thread. 
 
-\Hypertarget{classgnode_1_1GraphWorker_ad73ad5147514b6bc807f53943641b54a}\index{gnode::GraphWorker@{gnode::GraphWorker}!notify\_held\_state@{notify\_held\_state}}
-\index{notify\_held\_state@{notify\_held\_state}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{notify\_held\_state()}{notify\_held\_state()}}
-{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_ad73ad5147514b6bc807f53943641b54a} 
-void gnode\+::\+Graph\+Worker\+::notify\+\_\+held\+\_\+state (\begin{DoxyParamCaption}\item[{bool}]{should\+\_\+be\+\_\+held}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
-
-\Hypertarget{classgnode_1_1GraphWorker_acf34be9d79fdbda05d7a988ecbc7a2a9}\index{gnode::GraphWorker@{gnode::GraphWorker}!operator=@{operator=}}
-\index{operator=@{operator=}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}}
-{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_acf34be9d79fdbda05d7a988ecbc7a2a9} 
-\mbox{\hyperlink{classgnode_1_1GraphWorker_af11cef3b6443052d8651f706eb0b0ec2}{Graph\+Worker}} \& gnode\+::\+Graph\+Worker\+::operator= (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classgnode_1_1GraphWorker_af11cef3b6443052d8651f706eb0b0ec2}{Graph\+Worker}} \&}]{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [delete]}}
-
 \Hypertarget{classgnode_1_1GraphWorker_a177459d39280352276089b4107ca5c0a}\index{gnode::GraphWorker@{gnode::GraphWorker}!post@{post}}
 \index{post@{post}!gnode::GraphWorker@{gnode::GraphWorker}}
 \doxysubsubsection{\texorpdfstring{post()}{post()}}
@@ -257,9 +208,9 @@ bool gnode\+::\+Graph\+Worker\+::request (\begin{DoxyParamCaption}\item[{\mbox{\
 
 Queues the specified nodes and their downstream dependencies, or the whole graph if p\+\_\+node\+\_\+ids is null. 
 
-Cancels any update of that graph in progress\+: it will resume with what was left plus the newly requested nodes. Never blocks. The graph must be owned by a std\+::shared\+\_\+ptr. 
+Cancels any update of that graph in progress\+: it will resume with what was left plus the newly requested nodes. Never blocks. 
 \begin{DoxyParams}{Parameters}
-{\em graph} & The graph to update (must be managed by std\+::shared\+\_\+ptr). \\
+{\em graph} & The graph to update. \\
 \hline
 {\em p\+\_\+node\+\_\+ids} & Optional subset of dirty node IDs. If null, the entire graph is scheduled. \\
 \hline
@@ -267,38 +218,11 @@ Cancels any update of that graph in progress\+: it will resume with what was lef
 \begin{DoxyReturn}{Returns}
 true if the job was queued/accepted, false if background updates are disabled and the caller should update synchronously. 
 \end{DoxyReturn}
-
-\begin{DoxyExceptions}{Exceptions}
-{\em std\+::invalid\+\_\+argument} & if graph is not managed by std\+::shared\+\_\+ptr. \\
-\hline
-\end{DoxyExceptions}
 \Hypertarget{classgnode_1_1GraphWorker_abbe59db3c72517fab488b9a746e78be0}\index{gnode::GraphWorker@{gnode::GraphWorker}!schedule\_start\_next@{schedule\_start\_next}}
 \index{schedule\_start\_next@{schedule\_start\_next}!gnode::GraphWorker@{gnode::GraphWorker}}
 \doxysubsubsection{\texorpdfstring{schedule\_start\_next()}{schedule\_start\_next()}}
 {\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_abbe59db3c72517fab488b9a746e78be0} 
 void gnode\+::\+Graph\+Worker\+::schedule\+\_\+start\+\_\+next (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
-
-\Hypertarget{classgnode_1_1GraphWorker_a0775fdb586e5864003ab738fe05bf3fb}\index{gnode::GraphWorker@{gnode::GraphWorker}!set\_enabled@{set\_enabled}}
-\index{set\_enabled@{set\_enabled}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{set\_enabled()}{set\_enabled()}}
-{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_a0775fdb586e5864003ab738fe05bf3fb} 
-void gnode\+::\+Graph\+Worker\+::set\+\_\+enabled (\begin{DoxyParamCaption}\item[{std\+::function$<$ bool()$>$}]{callback}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
-
-
-
-Thread-\/safe setters for static hooks. 
-
-\Hypertarget{classgnode_1_1GraphWorker_adcc639feb795da0f8071d0cc676e0d97}\index{gnode::GraphWorker@{gnode::GraphWorker}!set\_post\_to\_caller@{set\_post\_to\_caller}}
-\index{set\_post\_to\_caller@{set\_post\_to\_caller}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{set\_post\_to\_caller()}{set\_post\_to\_caller()}}
-{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_adcc639feb795da0f8071d0cc676e0d97} 
-void gnode\+::\+Graph\+Worker\+::set\+\_\+post\+\_\+to\+\_\+caller (\begin{DoxyParamCaption}\item[{std\+::function$<$ void(std\+::function$<$ void()$>$)$>$}]{callback}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
-
-\Hypertarget{classgnode_1_1GraphWorker_a793c559cbd9007eb6e9f134a0455653d}\index{gnode::GraphWorker@{gnode::GraphWorker}!set\_thread\_setup@{set\_thread\_setup}}
-\index{set\_thread\_setup@{set\_thread\_setup}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{set\_thread\_setup()}{set\_thread\_setup()}}
-{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_a793c559cbd9007eb6e9f134a0455653d} 
-void gnode\+::\+Graph\+Worker\+::set\+\_\+thread\+\_\+setup (\begin{DoxyParamCaption}\item[{std\+::function$<$ void()$>$}]{callback}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
 
 \Hypertarget{classgnode_1_1GraphWorker_ad44bee9970620335e432377126ff482d}\index{gnode::GraphWorker@{gnode::GraphWorker}!start\_next@{start\_next}}
 \index{start\_next@{start\_next}!gnode::GraphWorker@{gnode::GraphWorker}}
@@ -316,13 +240,7 @@ void gnode\+::\+Graph\+Worker\+::stop (\begin{DoxyParamCaption}{}{}\end{DoxyPara
 
 Cancels the update in progress and waits for the thread to finish. 
 
-\doxylink{classgnode_1_1Graph}{Graph} modifications can safely be performed once this returns. \Hypertarget{classgnode_1_1GraphWorker_a8d9a1440f4c8458c5c4677cac5365147}\index{gnode::GraphWorker@{gnode::GraphWorker}!stop\_internal@{stop\_internal}}
-\index{stop\_internal@{stop\_internal}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{stop\_internal()}{stop\_internal()}}
-{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_a8d9a1440f4c8458c5c4677cac5365147} 
-void gnode\+::\+Graph\+Worker\+::stop\+\_\+internal (\begin{DoxyParamCaption}\item[{bool}]{reschedule}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [private]}}
-
-
+\doxylink{classgnode_1_1Graph}{Graph} modifications can safely be performed once this returns. 
 
 \label{doc-variable-members}
 \Hypertarget{classgnode_1_1GraphWorker_doc-variable-members}
@@ -371,12 +289,6 @@ std\+::function$<$void(std\+::exception\+\_\+ptr)$>$ gnode\+::\+Graph\+Worker\+:
 
 Callback invoked when an update pass terminates with an unhandled exception. 
 
-\Hypertarget{classgnode_1_1GraphWorker_af244a1f8c4f03d5fba877957419db4d6}\index{gnode::GraphWorker@{gnode::GraphWorker}!finish\_depth@{finish\_depth}}
-\index{finish\_depth@{finish\_depth}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{finish\_depth}{finish\_depth}}
-{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_af244a1f8c4f03d5fba877957419db4d6} 
-int gnode\+::\+Graph\+Worker\+::finish\+\_\+depth = 0\hspace{0.3cm}{\ttfamily [private]}}
-
 \Hypertarget{classgnode_1_1GraphWorker_a01a81556027ba6b499a267a92d35993d}\index{gnode::GraphWorker@{gnode::GraphWorker}!flush\_callbacks@{flush\_callbacks}}
 \index{flush\_callbacks@{flush\_callbacks}!gnode::GraphWorker@{gnode::GraphWorker}}
 \doxysubsubsection{\texorpdfstring{flush\_callbacks}{flush\_callbacks}}
@@ -411,17 +323,11 @@ std\+::function$<$void(bool)$>$ gnode\+::\+Graph\+Worker\+::held\+\_\+changed}
 
 Callback invoked when hold state changes (true while held, false when resumed). 
 
-\Hypertarget{classgnode_1_1GraphWorker_a629276be30f820ed4e9194da9f9c1b3d}\index{gnode::GraphWorker@{gnode::GraphWorker}!held\_notified@{held\_notified}}
-\index{held\_notified@{held\_notified}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{held\_notified}{held\_notified}}
-{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_a629276be30f820ed4e9194da9f9c1b3d} 
-bool gnode\+::\+Graph\+Worker\+::held\+\_\+notified = false\hspace{0.3cm}{\ttfamily [private]}}
-
-\Hypertarget{classgnode_1_1GraphWorker_afdf2046915723adacdc2027f722da42c}\index{gnode::GraphWorker@{gnode::GraphWorker}!hooks\_mutex@{hooks\_mutex}}
-\index{hooks\_mutex@{hooks\_mutex}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{hooks\_mutex}{hooks\_mutex}}
-{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_afdf2046915723adacdc2027f722da42c} 
-std\+::mutex gnode\+::\+Graph\+Worker\+::hooks\+\_\+mutex\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [private]}}
+\Hypertarget{classgnode_1_1GraphWorker_a57468246ba9f4f6eede5b0ebd3143248}\index{gnode::GraphWorker@{gnode::GraphWorker}!is\_finishing@{is\_finishing}}
+\index{is\_finishing@{is\_finishing}!gnode::GraphWorker@{gnode::GraphWorker}}
+\doxysubsubsection{\texorpdfstring{is\_finishing}{is\_finishing}}
+{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_a57468246ba9f4f6eede5b0ebd3143248} 
+std\+::atomic$<$bool$>$ gnode\+::\+Graph\+Worker\+::is\+\_\+finishing = false\hspace{0.3cm}{\ttfamily [private]}}
 
 \Hypertarget{classgnode_1_1GraphWorker_afaa79cdf69036a50f72edafe6e173298}\index{gnode::GraphWorker@{gnode::GraphWorker}!jobs@{jobs}}
 \index{jobs@{jobs}!gnode::GraphWorker@{gnode::GraphWorker}}
@@ -440,12 +346,6 @@ std\+::atomic$<$int$>$ gnode\+::\+Graph\+Worker\+::pass = 0\hspace{0.3cm}{\ttfam
 \doxysubsubsection{\texorpdfstring{planned}{planned}}
 {\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_af3fcd91a082721a8d1fe4233031b8e81} 
 std\+::vector$<$std\+::string$>$ gnode\+::\+Graph\+Worker\+::planned\hspace{0.3cm}{\ttfamily [private]}}
-
-\Hypertarget{classgnode_1_1GraphWorker_af59fcba252beee2154f4c96cd58fabd6}\index{gnode::GraphWorker@{gnode::GraphWorker}!pool@{pool}}
-\index{pool@{pool}!gnode::GraphWorker@{gnode::GraphWorker}}
-\doxysubsubsection{\texorpdfstring{pool}{pool}}
-{\footnotesize\ttfamily \label{classgnode_1_1GraphWorker_af59fcba252beee2154f4c96cd58fabd6} 
-std\+::unique\+\_\+ptr$<$\mbox{\hyperlink{classgnode_1_1ThreadPool}{Thread\+Pool}}$>$ gnode\+::\+Graph\+Worker\+::pool\hspace{0.3cm}{\ttfamily [private]}}
 
 \Hypertarget{classgnode_1_1GraphWorker_a07b3eea505543ba22dc6041c996d0b1d}\index{gnode::GraphWorker@{gnode::GraphWorker}!post\_to\_caller@{post\_to\_caller}}
 \index{post\_to\_caller@{post\_to\_caller}!gnode::GraphWorker@{gnode::GraphWorker}}

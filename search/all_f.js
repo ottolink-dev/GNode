@@ -10,7 +10,7 @@ var searchData=
   ['linkview_7',['LinkView',['../structgnode_1_1LinkView.html',1,'gnode::LinkView'],['../structgnode_1_1LinkView.html#adefbde10dfa6faa1246ad1b3ffda9f68',1,'gnode::LinkView::LinkView()']]],
   ['listener_8',['Listener',['../structgnode_1_1Event_1_1Listener.html',1,'gnode::Event']]],
   ['listener_5fid_5ft_9',['listener_id_t',['../classgnode_1_1Event.html#a808733b9308ede9ba52c80da263e2cbe',1,'gnode::Event']]],
-  ['listeners_10',['listeners',['../structgnode_1_1Event_1_1State.html#a807a42fb03ee9a960babe2422fb43495',1,'gnode::Event::State']]],
+  ['listeners_5f_10',['listeners_',['../classgnode_1_1Event.html#aa1c35b640564b551e0141d3cf6f22f00',1,'gnode::Event']]],
   ['log_11',['log',['../classgnode_1_1Logger.html#ab67dedd357837b107110708123c34fdc',1,'gnode::Logger']]],
   ['logger_12',['Logger',['../classgnode_1_1Logger.html',1,'gnode::Logger'],['../classgnode_1_1Logger.html#a4ba03e5c0a0fa09f45117d53c648bf9b',1,'gnode::Logger::Logger()=default'],['../classgnode_1_1Logger.html#ab7fa8bd30a64dd5e088873f0e0b43511',1,'gnode::Logger::Logger(const Logger &amp;)=delete']]],
   ['logger_2ehpp_13',['logger.hpp',['../logger_8hpp.html',1,'']]]

@@ -16,6 +16,5 @@ var classgnode_1_1SubGraphNode =
     [ "sync_outputs", "classgnode_1_1SubGraphNode.html#a8a4f4c4c105955ba439253cbc5c5dfaa", null ],
     [ "inputs", "classgnode_1_1SubGraphNode.html#a659c727455d727f76ebfc3454922677b", null ],
     [ "outputs", "classgnode_1_1SubGraphNode.html#a8c797c0812ba64c08cdb6d6dab7e6280", null ],
-    [ "stale_bound_ports", "classgnode_1_1SubGraphNode.html#a4506ee96afaf1e6d825661d2cd6c2fa1", null ],
     [ "subgraph", "classgnode_1_1SubGraphNode.html#ab1b89466bff7c77f1902074b47f65142", null ]
 ];

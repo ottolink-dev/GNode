@@ -7,7 +7,6 @@ var classgnode_1_1Port =
     [ "get_data_type", "classgnode_1_1Port.html#aedc8d27f2f06ef21483f27574b56983f", null ],
     [ "get_label", "classgnode_1_1Port.html#ae9d9e4bc60a1f388f804a28046f456b9", null ],
     [ "get_port_type", "classgnode_1_1Port.html#a9d94a2c3a2a7f6b52b85d8216656d8ab", null ],
-    [ "get_type_info", "classgnode_1_1Port.html#ac63da8219ab36c5d5a420e19500284e4", null ],
     [ "get_value_ref_void", "classgnode_1_1Port.html#a937fc00053a4ff55ca9e416d222866ff", null ],
     [ "get_value_ref_void", "classgnode_1_1Port.html#a918c5af16b408d234936299d26ea9626", null ],
     [ "set_data", "classgnode_1_1Port.html#a94465a64441b1e5f0fccac851ac16f18", null ],
